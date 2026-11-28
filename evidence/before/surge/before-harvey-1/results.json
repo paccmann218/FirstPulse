@@ -1,0 +1,52 @@
+{
+ "runId": "before-harvey-1",
+ "stage": "before",
+ "reports": 1200,
+ "criticalReports": 288,
+ "requestsSent": 3050,
+ "httpOutcomes": {
+  "200": 419,
+  "500": 2608,
+  "502": 6,
+  "timeout": 17
+ },
+ "acceptedDistinct": 419,
+ "acceptedFirstTry": 212,
+ "storedDistinct": 428,
+ "storedItems": 431,
+ "duplicates": 3,
+ "lost": 772,
+ "lostCritical": 181,
+ "triaged": 428,
+ "triagedPct": 35.7,
+ "silentlyStoredButRejected": 9,
+ "timeToTriageS": {
+  "critical": {
+   "p50": 5.84,
+   "p95": 10.17,
+   "max": 17.94,
+   "n": 107
+  },
+  "standard": {
+   "p50": 5.82,
+   "p95": 10.37,
+   "max": 18.1,
+   "n": 321
+  }
+ },
+ "timeToVisibleS": {
+  "p50": 2.92,
+  "p95": 7.71
+ },
+ "priorityMix": {
+  "P2": 128,
+  "P1": 65,
+  "P3": 140,
+  "P4": 95
+ },
+ "criticalRecallP1P2": 98.1,
+ "p1Routed": 52,
+ "p1Total": 65,
+ "meanAttemptsPerCitizen": 2.54,
+ "reconciledAt": "2026-11-28T15:02:11Z"
+}

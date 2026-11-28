@@ -1,0 +1,23 @@
+{
+ "runId": "before-harvey-1",
+ "stage": "before",
+ "apiUrl": "https://osun5wheah.execute-api.us-east-1.amazonaws.com/prod",
+ "n": 1200,
+ "duration": 120.0,
+ "seed": 2017,
+ "startedAt": 1795877912.3550475,
+ "accepted": 419,
+ "gaveUp": 781,
+ "attempts": 3050,
+ "codes": {
+  "200": 419,
+  "500": 2608,
+  "502": 6,
+  "timeout": 17
+ },
+ "client": {
+  "timeoutS": 10.0,
+  "retries": 2,
+  "retryGapS": 2.0
+ }
+}

@@ -1,0 +1,20 @@
+{
+ "runId": "seed-baseline",
+ "stage": "before",
+ "apiUrl": "https://osun5wheah.execute-api.us-east-1.amazonaws.com/prod",
+ "n": 45,
+ "duration": 150.0,
+ "seed": 77,
+ "startedAt": 1795877725.764526,
+ "accepted": 45,
+ "gaveUp": 0,
+ "attempts": 45,
+ "codes": {
+  "200": 45
+ },
+ "client": {
+  "timeoutS": 10.0,
+  "retries": 2,
+  "retryGapS": 2.0
+ }
+}

@@ -1,0 +1,20 @@
+{
+ "runId": "smoke-1",
+ "stage": "before",
+ "apiUrl": "https://osun5wheah.execute-api.us-east-1.amazonaws.com/prod",
+ "n": 15,
+ "duration": 15.0,
+ "seed": 2017,
+ "startedAt": 1795877606.220118,
+ "accepted": 15,
+ "gaveUp": 0,
+ "attempts": 15,
+ "codes": {
+  "200": 15
+ },
+ "client": {
+  "timeoutS": 10.0,
+  "retries": 2,
+  "retryGapS": 2.0
+ }
+}

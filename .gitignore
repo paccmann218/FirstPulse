@@ -1,0 +1,14 @@
+node_modules/
+__pycache__/
+*.pyc
+.venv/
+dist/
+cdk.out/
+.vapid.json
+*.local
+.env*
+video/assets/raw/
+web/public/config.dev.json
+web/public/maplibre/
+*.mp4
+*.webm

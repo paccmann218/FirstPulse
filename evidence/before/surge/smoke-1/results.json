@@ -1,0 +1,48 @@
+{
+ "runId": "smoke-1",
+ "stage": "before",
+ "reports": 15,
+ "criticalReports": 9,
+ "requestsSent": 15,
+ "httpOutcomes": {
+  "200": 15
+ },
+ "acceptedDistinct": 15,
+ "acceptedFirstTry": 15,
+ "storedDistinct": 15,
+ "storedItems": 15,
+ "duplicates": 0,
+ "lost": 0,
+ "lostCritical": 0,
+ "triaged": 15,
+ "triagedPct": 100.0,
+ "silentlyStoredButRejected": 0,
+ "timeToTriageS": {
+  "critical": {
+   "p50": 4.73,
+   "p95": 6.18,
+   "max": 6.18,
+   "n": 9
+  },
+  "standard": {
+   "p50": 4.96,
+   "p95": 6.16,
+   "max": 6.16,
+   "n": 6
+  }
+ },
+ "timeToVisibleS": {
+  "p50": 3.47,
+  "p95": 3.81
+ },
+ "priorityMix": {
+  "P2": 3,
+  "P3": 5,
+  "P1": 7
+ },
+ "criticalRecallP1P2": 100.0,
+ "p1Routed": 7,
+ "p1Total": 7,
+ "meanAttemptsPerCitizen": 1,
+ "reconciledAt": "2026-11-28T14:54:04Z"
+}

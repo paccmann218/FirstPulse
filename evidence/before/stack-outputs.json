@@ -1,0 +1,13 @@
+{
+  "FirstSignal-Before": {
+    "ApiEndpoint4F160690": "https://osun5wheah.execute-api.us-east-1.amazonaws.com/prod/",
+    "UserPoolClientId": "63g3i7udi1ali4t6g60nbn4p2j",
+    "ApiUrl": "https://osun5wheah.execute-api.us-east-1.amazonaws.com/prod/",
+    "UserPoolId": "us-east-1_Yn93JDrci",
+    "GeofenceCollection": "firstsignal-before-team-zones",
+    "WebUrl": "https://dc2uyhrim2x4.cloudfront.net",
+    "IntakeFunction": "FirstSignal-Before-IntakeA0CA28E8-BCTU41rqIcv4",
+    "MediaBucket": "firstsignal-before-mediaa721a567-z4ylmd6wbpcz",
+    "ReportsTable": "FirstSignal-Before-Reports65402A0A-18RDP0EJS5GGC"
+  }
+}
