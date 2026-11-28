@@ -1,0 +1,19 @@
+#set($i = $input.path('$.Item'))
+#if("$!i" == "" || "$!i.reportId.S" == "")
+#set($context.responseOverride.status = 404)
+{"message": "not found"}
+#else
+{
+  "reportId": "$i.reportId.S",
+  "status": "$!i.status.S",
+  "priority": "$!i.priority.S",
+  "category": "$!i.category.S",
+  "summary": "$util.escapeJavaScript($!i.summary.S).replaceAll("\\'","'")",
+  "reply": "$util.escapeJavaScript($!i.reply.S).replaceAll("\\'","'")",
+  "replyEn": "$util.escapeJavaScript($!i.replyEn.S).replaceAll("\\'","'")",
+  "language": "$!i.language.S",
+  "replyAudio": "$!i.replyAudio.S",
+  "assignedTeam": "$!i.assignedTeam.S",
+  "needsReview": #if($i.needsReview.BOOL == true)true#{else}false#end
+}
+#end

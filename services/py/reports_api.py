@@ -2,6 +2,8 @@
 import json
 import time
 
+from boto3.dynamodb.conditions import Key
+
 from common import REPORTS_TABLE, ddb, from_ddb, presign_get, response
 
 table = ddb.Table(REPORTS_TABLE)
@@ -22,22 +24,25 @@ def handler(event, _context):
 
 
 def list_reports(event):
+    """Query the time-ordered `byFeed` index (no full-table Scan). Clients pass `since` for incremental polling."""
     qs = event.get("queryStringParameters") or {}
-    since = int(qs.get("since") or 0)
-    items, kwargs = [], {}
-    while True:
-        page = table.scan(**kwargs)
+    now = int(time.time() * 1000)
+    since = max(int(qs.get("since") or 0), now - 24 * 3600 * 1000)
+    items, kwargs = [], {"IndexName": "byFeed", "ScanIndexForward": False,
+                         "KeyConditionExpression": Key("feed").eq("all") & Key("createdAtMs").gte(since)}
+    while len(items) < 3000:
+        page = table.query(**kwargs)
         items.extend(page["Items"])
         if "LastEvaluatedKey" not in page:
             break
         kwargs["ExclusiveStartKey"] = page["LastEvaluatedKey"]
-    items = [from_ddb(i) for i in items if int(i.get("createdAtMs", 0)) >= since]
+    items = [from_ddb(i) for i in items]
     items.sort(key=lambda r: (PRIORITY_RANK.get(r.get("priority"), 9), -r.get("createdAtMs", 0)))
     slim = [{k: r.get(k) for k in (
-        "reportId", "createdAt", "createdAtMs", "status", "priority", "category", "peopleCount", "summary",
-        "location", "address", "assignedTeam", "language", "lifeThreat", "photoKey", "audioKey", "vulnerable",
-        "recommendedUnit", "source")} for r in items]
-    return response(200, {"reports": slim, "count": len(slim), "serverTimeMs": int(time.time() * 1000)})
+        "reportId", "createdAtMs", "status", "priority", "category", "peopleCount", "summary",
+        "location", "address", "assignedTeam", "language", "lifeThreat", "photoKey", "vulnerable",
+        "recommendedUnit", "source", "needsReview", "triageEngine")} for r in items]
+    return response(200, {"reports": slim, "count": len(slim), "serverTimeMs": now})
 
 
 def get_report(report_id):

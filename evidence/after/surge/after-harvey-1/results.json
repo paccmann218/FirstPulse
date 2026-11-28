@@ -1,0 +1,55 @@
+{
+ "runId": "after-harvey-1",
+ "stage": "after",
+ "reports": 1200,
+ "criticalReports": 288,
+ "requestsSent": 1200,
+ "httpOutcomes": {
+  "202": 1200
+ },
+ "acceptedDistinct": 1200,
+ "acceptedFirstTry": 1200,
+ "storedDistinct": 1200,
+ "storedItems": 1200,
+ "duplicates": 0,
+ "lost": 0,
+ "lostCritical": 0,
+ "triaged": 1200,
+ "triagedPct": 100.0,
+ "silentlyStoredButRejected": 0,
+ "timeToTriageS": {
+  "critical": {
+   "p50": 7.6,
+   "p95": 183.33,
+   "max": 214.35,
+   "n": 288
+  },
+  "standard": {
+   "p50": 93.27,
+   "p95": 196.06,
+   "max": 214.24,
+   "n": 912
+  }
+ },
+ "timeToVisibleS": {
+  "p50": 0.67,
+  "p95": 0.69
+ },
+ "priorityMix": {
+  "P1": 230,
+  "P3": 366,
+  "P4": 329,
+  "P2": 275
+ },
+ "criticalRecallP1P2": 100.0,
+ "p1Routed": 203,
+ "p1Total": 230,
+ "meanAttemptsPerCitizen": 1,
+ "finalStatus": {
+  "TRIAGED": 1200
+ },
+ "triageEngine": {
+  "nova-lite": 1200
+ },
+ "reconciledAt": "2026-11-28T21:28:12Z"
+}

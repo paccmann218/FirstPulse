@@ -8,7 +8,7 @@ import StatusMark from '@/components/StatusMark';
 import MapView from '@/components/app/MapView';
 import { PriorityChip, SignalMark, Wordmark } from '@/components/app/brand';
 import { loadConfig, type AppConfig } from '@/lib/config';
-import { api, uploadFile, type SubmitResult } from '@/lib/api';
+import { api, uploadFile, type CitizenStatus, type Priority, type SubmitResult } from '@/lib/api';
 import { CATEGORY, LANGUAGE_LABEL, PRIORITY, uuid } from '@/lib/meta';
 import { cn } from '@/lib/utils';
 
@@ -121,6 +121,7 @@ export default function Report() {
         photo ? uploadFile(photo, photo.type || 'image/jpeg') : Promise.resolve(undefined),
         audio ? uploadFile(audio, (audio.type || 'audio/webm').split(';')[0]) : Promise.resolve(undefined),
       ]);
+      const t0 = performance.now();
       const res = await api.submitReport({
         text: text.trim(),
         location: { lat: pos[1], lon: pos[0] },
@@ -131,7 +132,8 @@ export default function Report() {
         clientReportId: clientReportId.current,
         source: 'web',
       });
-      setResult(res);
+      // v2 accepts in milliseconds (202) and triages asynchronously; v1 answered with the triage inline.
+      setResult(res.priority ? res : { ...res, reportId: clientReportId.current, status: 'RECEIVED', elapsedMs: Math.round(performance.now() - t0) });
       setPhase('done');
     } catch (e: any) {
       setError(e?.message || 'Something went wrong.');
@@ -342,10 +344,33 @@ export default function Report() {
   );
 }
 
-function ResultCard({ r, onReset }: { r: SubmitResult; onReset: () => void }) {
+function ResultCard({ r: initial, onReset }: { r: SubmitResult; onReset: () => void }) {
   const audioRef = useRef<HTMLAudioElement>(null);
+  const [live, setLive] = useState<CitizenStatus | null>(null);
+  const asyncMode = !initial.priority;
+  // v2: the report is already safe; poll the public status endpoint until triage lands.
+  useEffect(() => {
+    if (!asyncMode) return;
+    let stop = false;
+    const started = Date.now();
+    const tick = async () => {
+      try {
+        const s = await api.reportStatus(initial.reportId);
+        if (!stop) setLive(s);
+        if (s.priority && s.status !== 'RECEIVED' && (s.reply || s.status === 'REVIEW')) return;
+      } catch { /* keep polling */ }
+      if (!stop && Date.now() - started < 180_000) window.setTimeout(tick, 2000);
+    };
+    tick();
+    return () => { stop = true; };
+  }, [asyncMode, initial.reportId]);
+  const r: SubmitResult = live?.priority && live.status !== 'RECEIVED'
+    ? { ...initial, priority: live.priority as Priority, category: live.category, summary: live.summary, reply: live.reply,
+        replyEn: live.replyEn, language: live.language, replyAudioUrl: live.replyAudio ? `/${live.replyAudio}` : null, status: live.status }
+    : initial;
+  const triaged = !!r.priority;
   const meta = r.priority ? PRIORITY[r.priority] : null;
-  useEffect(() => { audioRef.current?.play().catch(() => undefined); }, []);
+  useEffect(() => { if (r.replyAudioUrl) audioRef.current?.play().catch(() => undefined); }, [r.replyAudioUrl]);
   return (
     <div>
       <div className="flex flex-col items-center pt-4 text-center">
@@ -353,15 +378,29 @@ function ResultCard({ r, onReset }: { r: SubmitResult; onReset: () => void }) {
           <Check className="size-8" strokeWidth={3} />
         </span>
         <h1 className="mt-6 font-display text-[40px] leading-tight text-ink">Your signal got through.</h1>
-        <p className="mt-1 font-mono text-xs text-muted">Report {r.reportId.slice(-6)} · {r.elapsedMs ? `${(r.elapsedMs / 1000).toFixed(1)} s` : ''}</p>
+        <p className="mt-1 font-mono text-xs text-muted">
+          Report {r.reportId.slice(-6)} · {asyncMode ? `safely stored in ${initial.elapsedMs ?? '–'} ms` : r.elapsedMs ? `${(r.elapsedMs / 1000).toFixed(1)} s` : ''}
+        </p>
       </div>
 
       <section className="mt-8 rounded-3xl border border-line bg-card p-5 shadow-card" style={{ borderColor: meta ? `${meta.color}55` : undefined }}>
         <div className="flex items-center justify-between">
-          {r.priority && <PriorityChip priority={r.priority} long size="lg" />}
+          {r.priority ? <PriorityChip priority={r.priority} long size="lg" /> : <PriorityChip size="lg" />}
           {r.category && <span className="text-sm text-muted">{CATEGORY[r.category]?.label}</span>}
         </div>
-        <p className="mt-4 text-[19px] leading-relaxed text-ink" dir="auto">{r.reply}</p>
+        {triaged ? (
+          <p className="mt-4 text-[19px] leading-relaxed text-ink" dir="auto">{r.reply}</p>
+        ) : (
+          <div className="mt-4 flex items-start gap-3">
+            <StatusMark status="running" size={22} color="#0E1A2B" />
+            <p className="text-[17px] leading-relaxed text-ink">
+              Your report is saved and already on the responders’ map. Our AI is assessing it now — reports where someone is trapped or hurt go first.
+            </p>
+          </div>
+        )}
+        {live?.status === 'REVIEW' && (
+          <p className="mt-3 rounded-xl bg-amber-soft px-3 py-2 text-sm text-amber-deep">A responder is reviewing your report personally.</p>
+        )}
         {r.language && r.language !== 'en' && (
           <p className="mt-3 border-t border-line pt-3 text-sm text-muted">{r.replyEn}</p>
         )}
@@ -376,12 +415,14 @@ function ResultCard({ r, onReset }: { r: SubmitResult; onReset: () => void }) {
       <section className="mt-4 rounded-3xl border border-line bg-card p-5 shadow-card">
         <ol className="space-y-4">
           {[
-            { t: 'Received', d: 'Stored and visible to responders' },
-            { t: 'Triaged', d: r.summary || 'Assessed by AI' },
-            { t: 'Rescue teams alerted', d: r.address ? `Near ${r.address.split(',').slice(0, 2).join(',')}` : 'Routed by zone' },
+            { t: 'Received', d: 'Stored and visible to responders', done: true },
+            { t: 'Triaged', d: r.summary || 'Assessing…', done: triaged },
+            { t: r.priority === 'P1' || r.priority === 'P2' ? 'Rescue teams alerted' : 'Queued for responders', d: r.address ? `Near ${r.address.split(',').slice(0, 2).join(',')}` : 'Routed by zone', done: triaged },
           ].map((s, i) => (
             <li key={s.t} className="flex gap-3">
-              <span className="mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full bg-ok-soft text-ok"><Check className="size-3.5" strokeWidth={3} /></span>
+              {s.done
+                ? <span className="mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full bg-ok-soft text-ok"><Check className="size-3.5" strokeWidth={3} /></span>
+                : <span className="mt-0.5 flex size-6 shrink-0 items-center justify-center"><StatusMark status="running" size={20} color="#0E1A2B" /></span>}
               <div>
                 <div className="text-sm font-semibold text-ink">{s.t}</div>
                 <div className="text-sm text-muted">{s.d}</div>

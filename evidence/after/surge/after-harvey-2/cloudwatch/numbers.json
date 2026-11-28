@@ -1,0 +1,14 @@
+{
+ "window": [
+  "2026-11-28T21:33:02.994371+00:00",
+  "2026-11-28T21:43:02.994371+00:00"
+ ],
+ "lambdaInvocations": 1351.0,
+ "lambdaThrottles": 0.0,
+ "lambdaMaxConcurrent": 9.0,
+ "apiRequests": 1347.0,
+ "api5xx": 0.0,
+ "bedrockInvocations": 2195.0,
+ "bedrockThrottles": 169.0,
+ "accountConcurrencyLimit": 10
+}

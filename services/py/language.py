@@ -6,12 +6,22 @@ whose subscription to those services is not yet active), falls back to Amazon No
 import json
 import os
 
+import re
+
 import boto3
+from botocore.config import Config
 from botocore.exceptions import ClientError
 
 comprehend = boto3.client("comprehend")
 translate = boto3.client("translate")
-bedrock = boto3.client("bedrock-runtime")
+bedrock = boto3.client("bedrock-runtime", config=Config(retries={"mode": "adaptive", "max_attempts": 4}, read_timeout=20))
+
+_EN_WORDS = re.compile(r"\b(the|and|is|are|we|my|our|in|on|of|to|please|help|water|need|house|people|can'?t|not)\b", re.I)
+
+
+def looks_english(text: str) -> bool:
+    """Cheap pre-check so plainly-English reports skip a model call (saves Bedrock quota during a surge)."""
+    return text.isascii() and len(_EN_WORDS.findall(text)) >= 2
 FALLBACK_MODEL = os.environ.get("LANGUAGE_MODEL", "us.amazon.nova-micro-v1:0")
 
 _native_available = {"value": True}
@@ -32,6 +42,8 @@ def understand(text: str) -> tuple[str, str, str]:
     """Return (language_code, english_text, engine)."""
     if not text.strip():
         return "en", text, "none"
+    if looks_english(text):
+        return "en", text, "heuristic"
     if _native_available["value"]:
         try:
             langs = comprehend.detect_dominant_language(Text=text[:4500])["Languages"]

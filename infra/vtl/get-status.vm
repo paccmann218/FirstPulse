@@ -1,0 +1,7 @@
+## Citizen status lookup by (unguessable) report id: DynamoDB GetItem straight from API Gateway, no Lambda.
+{
+  "TableName": "__TABLE__",
+  "Key": {"reportId": {"S": "$util.escapeJavaScript($input.params('id'))"}},
+  "ProjectionExpression": "reportId, #s, priority, category, summary, reply, replyEn, #lang, replyAudio, assignedTeam, needsReview",
+  "ExpressionAttributeNames": {"#s": "status", "#lang": "language"}
+}

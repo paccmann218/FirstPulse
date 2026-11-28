@@ -6,6 +6,7 @@ import {
 import Grainient from '@/components/Grainient';
 import SplitText from '@/components/SplitText';
 import LanguageCycle from '@/components/app/LanguageCycle';
+import ReviewImpact from '@/components/app/ReviewImpact';
 import CountUp from '@/components/CountUp';
 import SpotlightCard from '@/components/SpotlightCard';
 import LogoLoop from '@/components/LogoLoop';
@@ -48,6 +49,7 @@ export default function Landing() {
       <Hero />
       <Stats />
       <HowItWorks />
+      <ReviewImpact />
       <Features />
       <ServicesStrip />
       <ClosingCta />

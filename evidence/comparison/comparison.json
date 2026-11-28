@@ -1,0 +1,142 @@
+{
+ "before": {
+  "runId": "before-harvey-1",
+  "stage": "before",
+  "reports": 1200,
+  "criticalReports": 288,
+  "requestsSent": 3050,
+  "httpOutcomes": {
+   "200": 419,
+   "500": 2608,
+   "502": 6,
+   "timeout": 17
+  },
+  "acceptedDistinct": 419,
+  "acceptedFirstTry": 212,
+  "storedDistinct": 428,
+  "storedItems": 431,
+  "duplicates": 3,
+  "lost": 772,
+  "lostCritical": 181,
+  "triaged": 428,
+  "triagedPct": 35.7,
+  "silentlyStoredButRejected": 9,
+  "timeToTriageS": {
+   "critical": {
+    "p50": 5.84,
+    "p95": 10.17,
+    "max": 17.94,
+    "n": 107
+   },
+   "standard": {
+    "p50": 5.82,
+    "p95": 10.37,
+    "max": 18.1,
+    "n": 321
+   }
+  },
+  "timeToVisibleS": {
+   "p50": 2.92,
+   "p95": 7.71
+  },
+  "priorityMix": {
+   "P2": 128,
+   "P1": 65,
+   "P3": 140,
+   "P4": 95
+  },
+  "criticalRecallP1P2": 98.1,
+  "p1Routed": 52,
+  "p1Total": 65,
+  "meanAttemptsPerCitizen": 2.54,
+  "reconciledAt": "2026-11-28T15:02:11Z",
+  "cloudwatch": {
+   "window": [
+    "2026-11-28T14:57:32.355047+00:00",
+    "2026-11-28T15:07:32.355047+00:00"
+   ],
+   "lambdaInvocations": 873.0,
+   "lambdaThrottles": 3555.0,
+   "lambdaMaxConcurrent": 10.0,
+   "apiRequests": 3171.0,
+   "api5xx": 2644.0,
+   "bedrockInvocations": 1078.0,
+   "bedrockThrottles": 358.0,
+   "accountConcurrencyLimit": 10
+  },
+  "acceptLatencyP50": 2.22,
+  "acceptLatencyP95": 5.47
+ },
+ "after": {
+  "runId": "after-harvey-2",
+  "stage": "after",
+  "reports": 1200,
+  "criticalReports": 288,
+  "requestsSent": 1200,
+  "httpOutcomes": {
+   "202": 1200
+  },
+  "acceptedDistinct": 1200,
+  "acceptedFirstTry": 1200,
+  "storedDistinct": 1200,
+  "storedItems": 1200,
+  "duplicates": 0,
+  "lost": 0,
+  "lostCritical": 0,
+  "triaged": 1200,
+  "triagedPct": 100.0,
+  "silentlyStoredButRejected": 0,
+  "timeToTriageS": {
+   "critical": {
+    "p50": 11.39,
+    "p95": 62.14,
+    "max": 217.11,
+    "n": 288
+   },
+   "standard": {
+    "p50": 117.82,
+    "p95": 212.65,
+    "max": 224.35,
+    "n": 912
+   }
+  },
+  "timeToVisibleS": {
+   "p50": 0.68,
+   "p95": 0.69
+  },
+  "priorityMix": {
+   "P2": 278,
+   "P4": 335,
+   "P1": 230,
+   "P3": 357
+  },
+  "criticalRecallP1P2": 100.0,
+  "p1Routed": 203,
+  "p1Total": 230,
+  "meanAttemptsPerCitizen": 1,
+  "finalStatus": {
+   "TRIAGED": 1200
+  },
+  "triageEngine": {
+   "nova-lite": 1199,
+   "nova-micro": 1
+  },
+  "reconciledAt": "2026-11-28T21:40:17Z",
+  "cloudwatch": {
+   "window": [
+    "2026-11-28T21:33:02.994371+00:00",
+    "2026-11-28T21:43:02.994371+00:00"
+   ],
+   "lambdaInvocations": 1351.0,
+   "lambdaThrottles": 0.0,
+   "lambdaMaxConcurrent": 9.0,
+   "apiRequests": 1347.0,
+   "api5xx": 0.0,
+   "bedrockInvocations": 2195.0,
+   "bedrockThrottles": 169.0,
+   "accountConcurrencyLimit": 10
+  },
+  "acceptLatencyP50": 0.64,
+  "acceptLatencyP95": 0.72
+ }
+}

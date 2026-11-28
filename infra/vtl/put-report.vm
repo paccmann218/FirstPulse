@@ -1,0 +1,39 @@
+## Storage-first intake: API Gateway writes the citizen report straight to DynamoDB (no Lambda in the accept path).
+## reportId = client-generated clientReportId, written with attribute_not_exists -> retries/re-taps are idempotent.
+#set($b = $input.path('$'))
+## Priority lane, decided at the edge with zero compute: the "someone is trapped or injured" toggle OR a life-threat
+## phrase in any of six languages. Real people under stress often skip the toggle; the words still route them first.
+#set($t = "$!b.text $!b.clientTranscript")
+#set($t = $t.toLowerCase())
+#set($critical = false)
+#set($reason = "none")
+#if($b.lifeThreat == true)#set($critical = true)#set($reason = "toggle")#end
+#foreach($k in ["trapped", "can't get out", "cant get out", "not breathing", "unconscious", "bleeding", "chest deep", "chest-deep", "drowning", "on the roof", "attic", "pinned", "collapsed on", "fire", "smoke", "heart attack", "atrapad", "no podemos salir", "no respira", "inconsciente", "sangr", "pecho", "ático", "techo", "incendio", "humo", "ahog", "mắc kẹt", "không ra được", "không thở", "mái nhà", "gác mái", "被困", "出不去", "不呼吸", "昏迷", "流血", "屋顶", "محاصر", "عالق", "لا يتنفس", "ينزف", "फंस", "सांस नहीं", "बेहोश"])
+#if(!$critical && $t.contains($k))#set($critical = true)#set($reason = "keyword")#end
+#end
+{
+  "TableName": "__TABLE__",
+  "ConditionExpression": "attribute_not_exists(reportId)",
+  "Item": {
+    "reportId": {"S": "$b.clientReportId"},
+    "clientReportId": {"S": "$b.clientReportId"},
+    "feed": {"S": "all"},
+    "status": {"S": "RECEIVED"},
+    "createdAtMs": {"N": "$context.requestTimeEpoch"},
+    "acceptRequestId": {"S": "$context.requestId"},
+    "lifeThreat": {"BOOL": #if($b.lifeThreat == true)true#{else}false#end},
+    "lane": {"S": "#if($critical)critical#{else}standard#end"},
+    "laneReason": {"S": "$reason"},
+    "wantsAudio": {"BOOL": #if($b.wantsAudio == false)false#{else}true#end},
+    "originalText": {"S": "$util.escapeJavaScript($b.text).replaceAll("\\'","'")"},
+    "location": {"M": {"lat": {"N": "$b.location.lat"}, "lon": {"N": "$b.location.lon"}}},
+    "source": {"S": "#if($b.source && $b.source != "")$util.escapeJavaScript($b.source).replaceAll("\\'","'")#{else}web#end"}
+    #if($b.photoKey && $b.photoKey != ""),"photoKey": {"S": "$b.photoKey"}#end
+    #if($b.audioKey && $b.audioKey != ""),"audioKey": {"S": "$b.audioKey"}#end
+    #if($b.peopleCount && "$b.peopleCount" != ""),"peopleReported": {"N": "$b.peopleCount"}#end
+    #if($b.contact && $b.contact != ""),"contact": {"S": "$util.escapeJavaScript($b.contact).replaceAll("\\'","'")"}#end
+    #if($b.clientTranscript && $b.clientTranscript != ""),"clientTranscript": {"S": "$util.escapeJavaScript($b.clientTranscript).replaceAll("\\'","'")"}#end
+    #if($b.runId && $b.runId != ""),"runId": {"S": "$util.escapeJavaScript($b.runId)"}#end
+    #if($b.scenarioId && $b.scenarioId != ""),"scenarioId": {"S": "$util.escapeJavaScript($b.scenarioId)"}#end
+  }
+}

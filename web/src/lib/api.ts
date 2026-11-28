@@ -1,7 +1,7 @@
 import { loadConfig } from './config';
 
 export type Priority = 'P1' | 'P2' | 'P3' | 'P4';
-export type Status = 'RECEIVED' | 'TRIAGED' | 'ACKNOWLEDGED' | 'DISPATCHED' | 'RESOLVED';
+export type Status = 'RECEIVED' | 'PROVISIONAL' | 'REVIEW' | 'TRIAGED' | 'ACKNOWLEDGED' | 'DISPATCHED' | 'RESOLVED';
 
 export interface ReportSummary {
   reportId: string;
@@ -22,6 +22,8 @@ export interface ReportSummary {
   vulnerable?: string[];
   recommendedUnit?: string;
   source?: string;
+  needsReview?: boolean;
+  triageEngine?: string;
 }
 
 export interface ReportDetail extends ReportSummary {
@@ -54,8 +56,24 @@ export interface SubmitPayload {
   source?: string;
 }
 
+export interface CitizenStatus {
+  reportId: string;
+  status: string;
+  priority?: Priority | '';
+  category?: string;
+  summary?: string;
+  reply?: string;
+  replyEn?: string;
+  language?: string;
+  replyAudio?: string;
+  assignedTeam?: string;
+  needsReview?: boolean;
+}
+
 export interface SubmitResult {
   reportId: string;
+  accepted?: boolean;
+  duplicate?: boolean;
   priority?: Priority;
   category?: string;
   summary?: string;
@@ -142,6 +160,7 @@ async function call<T>(path: string, init: RequestInit & { auth?: boolean } = {}
 
 export const api = {
   submitReport: (p: SubmitPayload) => call<SubmitResult>('/reports', { method: 'POST', body: JSON.stringify(p) }),
+  reportStatus: (id: string) => call<CitizenStatus>(`/reports/${encodeURIComponent(id)}/status`),
   presignUpload: (contentType: string) =>
     call<{ key: string; url: string; contentType: string }>('/uploads', { method: 'POST', body: JSON.stringify({ contentType }) }),
   listReports: () => call<{ reports: ReportSummary[]; count: number; serverTimeMs: number }>('/reports', { auth: true }),

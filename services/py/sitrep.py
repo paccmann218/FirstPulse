@@ -4,6 +4,7 @@ import os
 from collections import Counter
 
 import boto3
+from boto3.dynamodb.conditions import Key
 
 from common import REPORTS_TABLE, ddb, from_ddb, response
 
@@ -20,14 +21,9 @@ Only use facts in the reports. Use exact counts."""
 
 
 def handler(event, _context):
-    items, kwargs = [], {}
-    while True:
-        page = table.scan(**kwargs)
-        items.extend(page["Items"])
-        if "LastEvaluatedKey" not in page:
-            break
-        kwargs["ExclusiveStartKey"] = page["LastEvaluatedKey"]
-    reports = sorted((from_ddb(i) for i in items), key=lambda r: -r.get("createdAtMs", 0))[:120]
+    # Latest reports straight from the time-ordered index: no full-table scan.
+    page = table.query(IndexName="byFeed", KeyConditionExpression=Key("feed").eq("all"), ScanIndexForward=False, Limit=120)
+    reports = [from_ddb(i) for i in page["Items"] if i.get("priority")]
     if not reports:
         return response(200, {"sitrep": "No reports yet.", "counts": {}})
     counts = Counter(r.get("priority", "?") for r in reports)

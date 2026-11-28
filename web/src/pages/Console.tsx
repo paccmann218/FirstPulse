@@ -7,6 +7,7 @@ import {
 import AnimatedList from '@/components/AnimatedList';
 import BellToggle from '@/components/BellToggle';
 import SwipeToast from '@/components/SwipeToast';
+import SloshGauge from '@/components/SloshGauge';
 import Grainient from '@/components/Grainient';
 import MapView from '@/components/app/MapView';
 import { CategoryIcon, PriorityChip, SignalMark, Wordmark } from '@/components/app/brand';
@@ -120,10 +121,13 @@ function Dashboard({ cfg, onSignOut }: { cfg: AppConfig; onSignOut: () => void }
   }, [onSignOut]);
 
   const counts = useMemo(() => {
-    const c: Record<string, number> = { P1: 0, P2: 0, P3: 0, P4: 0, total: reports.length, open: 0, people: 0 };
+    const c: Record<string, number> = { P1: 0, P2: 0, P3: 0, P4: 0, total: reports.length, open: 0, people: 0, backlog: 0, provisional: 0, review: 0 };
     for (const r of reports) {
       if (r.priority) c[r.priority]++;
       if (r.status !== 'RESOLVED') c.open++;
+      if (r.status === 'RECEIVED') c.backlog++;
+      if (r.status === 'PROVISIONAL') c.provisional++;
+      if (r.status === 'REVIEW') c.review++;
       c.people += r.peopleCount || 0;
     }
     return c;
@@ -174,6 +178,20 @@ function Dashboard({ cfg, onSignOut }: { cfg: AppConfig; onSignOut: () => void }
             <Kpi label="People" value={counts.people} icon={Users} />
             <Kpi label="Immediate" value={counts.P1} icon={Radio} accent />
           </div>
+          {(counts.backlog > 0 || counts.provisional > 0 || counts.review > 0) && (
+            <div className="mx-4 mb-1 flex items-center gap-3 rounded-2xl border border-line bg-card px-3 py-2 shadow-card">
+              <SloshGauge value={Math.min(100, Math.round((counts.backlog / Math.max(1, counts.total)) * 100))} width={34} height={46}
+                liquidColor="#F2A33A" interactive={false} showValue={false} ariaLabel="Triage backlog" />
+              <div className="min-w-0 text-xs leading-tight">
+                <div className="font-semibold text-ink"><span className="tabular">{counts.backlog}</span> safely received, awaiting AI triage</div>
+                <div className="text-muted">
+                  {counts.provisional > 0 && <><span className="tabular">{counts.provisional}</span> provisional (rules) · </>}
+                  {counts.review > 0 && <><span className="tabular text-amber-deep">{counts.review}</span> held for human review · </>}
+                  life-threat lane first
+                </div>
+              </div>
+            </div>
+          )}
           <div className="flex items-center gap-1.5 overflow-x-auto px-4 py-2">
             {(['ALL', 'P1', 'P2', 'P3', 'P4'] as const).map(f => (
               <button key={f} onClick={() => setFilter(f)}
@@ -283,7 +301,8 @@ function FeedItem({ r, team, now, selected }: { r: ReportSummary; team?: Team; n
         <MapPin className="size-3" /><span className="truncate">{(r.address || '').split(',').slice(0, 2).join(',') || `${r.location.lat.toFixed(3)}, ${r.location.lon.toFixed(3)}`}</span>
         {r.language && r.language !== 'en' && <span className="rounded bg-sky-soft px-1.5 py-0.5 font-mono text-sky">{r.language}</span>}
         {team && <span className="ml-auto flex shrink-0 items-center gap-1"><span className="size-1.5 rounded-full" style={{ background: team.color }} />{team.name}</span>}
-        {r.status !== 'TRIAGED' && <span className="shrink-0 rounded bg-paper-2 px-1.5 py-0.5 font-mono">{r.status.toLowerCase()}</span>}
+        {r.status === 'REVIEW' && <span className="shrink-0 rounded bg-amber-soft px-1.5 py-0.5 font-mono text-amber-deep">⚠ review</span>}
+        {r.status !== 'TRIAGED' && r.status !== 'REVIEW' && <span className="shrink-0 rounded bg-paper-2 px-1.5 py-0.5 font-mono">{r.status.toLowerCase()}</span>}
       </div>
     </div>
   );

@@ -65,7 +65,7 @@ async def send_one(client, url, run_id, item, stats: Stats, log):
             r = await client.post(f"{url}/reports", json=body, timeout=TIMEOUT_S)
             code = r.status_code
             if 200 <= code < 300:
-                rid = r.json().get("reportId")
+                rid = (r.json() if r.content else {}).get("reportId") or body["clientReportId"]
         except httpx.TimeoutException:
             code, err = "timeout", "timeout"
         except httpx.HTTPError as e:

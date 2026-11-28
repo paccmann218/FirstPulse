@@ -1,0 +1,11 @@
+## 200 from DynamoDB -> 202 Accepted. A ConditionalCheckFailed (same clientReportId re-sent) is also a success:
+## the report is already safely stored, so the re-tap gets the same 202 instead of creating a duplicate.
+#set($type = "$!input.path('$.__type')")
+#if($type == "")
+{"status": "RECEIVED", "accepted": true, "requestId": "$context.requestId"}
+#elseif($type.contains("ConditionalCheckFailed"))
+{"status": "RECEIVED", "accepted": true, "duplicate": true, "requestId": "$context.requestId"}
+#else
+#set($context.responseOverride.status = 400)
+{"message": "Report could not be stored", "requestId": "$context.requestId"}
+#end

@@ -1,0 +1,17 @@
+{
+  "FirstSignal-After": {
+    "StandardQueueUrl": "https://sqs.us-east-1.amazonaws.com/889081505556/FirstSignal-After-StandardLaneB571055B-FSXbD82sikJx",
+    "WorkerFunction": "FirstSignal-After-TriageWorker7FA67F79-khMalRjcf2Je",
+    "WebUrl": "https://d2csrya57cfbvt.cloudfront.net",
+    "ApiEndpoint4F160690": "https://4fg3z4rwy5.execute-api.us-east-1.amazonaws.com/prod/",
+    "DashboardName": "firstsignal-after-ops",
+    "UserPoolClientId": "4t7ae29t6rsiptciriibmp1que",
+    "ApiUrl": "https://4fg3z4rwy5.execute-api.us-east-1.amazonaws.com/prod/",
+    "UserPoolId": "us-east-1_3Qt8ljshP",
+    "GeofenceCollection": "firstsignal-after-team-zones",
+    "CriticalQueueUrl": "https://sqs.us-east-1.amazonaws.com/889081505556/FirstSignal-After-CriticalLane454AB485-adZVgsDgBa4m",
+    "MediaBucket": "firstsignal-after-mediaa721a567-zm6rcsgmjzkj",
+    "ReportsTable": "FirstSignal-After-Reports65402A0A-1N16O8U1R1NF2",
+    "OpsTopicArn": "arn:aws:sns:us-east-1:889081505556:FirstSignal-After-OpsAlarms18B1BC80-0GUVBj9u4Ywj"
+  }
+}

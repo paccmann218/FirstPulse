@@ -44,12 +44,14 @@ def main(run_dir: Path, settle_s: int = 900, quiet_s: int = 60):
     t_end, last_sig, last_change = time.time() + settle_s, None, time.time()
     while True:
         items = scan_run(table, run["runId"])
-        sig = (len(items), sum(1 for i in items if i.get("priority")), sum(1 for i in items if i.get("assignedTeam")))
+        sig = (len(items), sum(1 for i in items if i.get("priority")), sum(1 for i in items if i.get("assignedTeam")),
+               sum(1 for i in items if i.get("status") == "PROVISIONAL"))
         if sig != last_sig:
             last_sig, last_change = sig, time.time()
-            print(f"  stored={sig[0]} triaged={sig[1]} routed={sig[2]}", flush=True)
+            print(f"  stored={sig[0]} triaged={sig[1]} routed={sig[2]} provisional={sig[3]}", flush=True)
         untriaged = sig[0] - sig[1]
-        if (untriaged == 0 and time.time() - last_change > 15) or time.time() - last_change > quiet_s or time.time() > t_end:
+        provisional = sum(1 for i in items if i.get("status") == "PROVISIONAL")
+        if (untriaged == 0 and provisional == 0 and time.time() - last_change > 15) or time.time() - last_change > quiet_s or time.time() > t_end:
             break
         time.sleep(5)
 
@@ -104,6 +106,8 @@ def main(run_dir: Path, settle_s: int = 900, quiet_s: int = 60):
         "priorityMix": dict(pri), "criticalRecallP1P2": round(100 * crit_hit / crit_total, 1) if crit_total else None,
         "p1Routed": sum(1 for i in p1_items if i.get("assignedTeam")), "p1Total": len(p1_items),
         "meanAttemptsPerCitizen": round(statistics.mean(per_scn_attempts.values()), 2),
+        "finalStatus": dict(Counter(i.get("status") for i in items if i.get("scenarioId") in scenario)),
+        "triageEngine": dict(Counter(i.get("triageEngine", "sync-v1") for i in items if i.get("scenarioId") in scenario and i.get("priority"))),
         "reconciledAt": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
     }
     (run_dir / "results.json").write_text(json.dumps(res, indent=1))
