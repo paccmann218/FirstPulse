@@ -51,8 +51,15 @@ with sync_playwright() as p:
     page.wait_for_timeout(1800)
     page.screenshot(path=str(out_dir / f"{label}-3-sending.png"))
     page.wait_for_selector("text=Your signal got through", timeout=40000)
-    page.wait_for_timeout(1500)
+    page.wait_for_timeout(1200)
     page.screenshot(path=str(out_dir / f"{label}-4-result.png"))
+    # v2 accepts instantly and triages asynchronously: keep filming until the triage + reply land.
+    try:
+        page.wait_for_selector("text=Immediate", timeout=60000)
+        page.wait_for_timeout(1500)
+        page.screenshot(path=str(out_dir / f"{label}-5-triaged.png"))
+    except Exception:
+        pass
     page.wait_for_timeout(2500)
     page.mouse.wheel(0, 400)
     page.wait_for_timeout(2000)

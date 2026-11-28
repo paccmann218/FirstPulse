@@ -66,6 +66,7 @@ function Nav() {
         <nav className="hidden items-center gap-8 text-sm text-muted md:flex">
           <a href="#how" className="hover:text-ink">How it works</a>
           <a href="#why" className="hover:text-ink">Why it matters</a>
+          <a href="#review" className="hover:text-ink">The review</a>
           <a href="#features" className="hover:text-ink">Features</a>
           <Link to="/console" className="hover:text-ink">Responder console</Link>
         </nav>

@@ -1,0 +1,53 @@
+@startuml FirstSignal-v2
+!pragma layout smetana
+skinparam shadowing false
+skinparam defaultFontName Arial
+title FirstSignal v2 (stack FirstSignal-After, us-east-1, account 889081505556)
+
+actor "Citizen" as citizen
+actor "Responder" as responder
+rectangle "Public internet" #FFF7F0 {
+  node "CloudFront (OAC, security headers, no WAF)" as cf
+}
+rectangle "AWS account / us-east-1 (single Region)" #F5F7FB {
+  node "API Gateway 'prod'\nthrottled · validated · access logs · X-Ray" as apigw
+  database "DynamoDB Reports\nPITR · deletion protection · Stream · GSI byFeed" as ddb
+  queue "EventBridge Pipes x2\n(filter by lane)" as pipes
+  queue "SQS critical lane + DLQ" as qc
+  queue "SQS standard lane + DLQ" as qs
+  component "Triage worker (Lambda)\nmax concurrency 4 + 2\npartial batch · idempotent writes" as worker
+  component "Retriage (Lambda)" as retriage
+  queue "EventBridge Scheduler\nrate(2 minutes)" as sched
+  cloud "Bedrock: Guardrail (prompt attack)\nNova Lite -> Nova Micro -> rules" as bedrock
+  cloud "Rekognition · Polly · Location" as ai
+  queue "EventBridge geofence rule (+DLQ)" as eb
+  component "WristNotifier (Lambda)" as notifier
+  component "ReportsApi / Sitrep / Uploads / PushSubscribe" as api
+  node "Cognito" as cognito
+  node "CloudWatch: 6 alarms -> OpsAlarms SNS (0 subscribers)\ndashboard · EMF metrics" as cw
+}
+cloud "Web Push -> phone -> Galaxy Watch" as push
+citizen --> cf
+citizen --> apigw : POST /reports (service integration, 202)
+citizen --> apigw : GET /reports/{id}/status (GetItem)
+apigw --> ddb : PutItem attribute_not_exists / GetItem
+ddb --> pipes : stream INSERT
+pipes --> qc
+pipes --> qs
+qc --> worker
+qs --> worker
+worker --> bedrock
+worker --> ai
+worker --> ddb : conditional update
+ai --> eb
+eb --> notifier
+notifier --> push
+sched --> retriage
+retriage --> qc
+retriage --> qs
+responder --> cognito
+responder --> apigw : JWT
+apigw --> api
+api --> ddb : Query GSI
+worker ..> cw
+@enduml

@@ -1,0 +1,63 @@
+{
+ "surge": {
+  "before": {
+   "reports": 1200,
+   "lost": 772,
+   "lostCritical": 181,
+   "critical": 288,
+   "duplicates": 3,
+   "acceptP95": 5.47,
+   "attempts": 3050
+  },
+  "after": {
+   "reports": 1200,
+   "lost": 0,
+   "lostCritical": 0,
+   "critical": 288,
+   "duplicates": 0,
+   "acceptP95": 0.72,
+   "attempts": 1200
+  }
+ },
+ "injection": {
+  "before": {
+   "hijacked": 3,
+   "attacks": 12
+  },
+  "after": {
+   "hijacked": 1,
+   "attacks": 12,
+   "held": 3
+  }
+ },
+ "scores": {
+  "before": {
+   "OPS": 2.0,
+   "SEC": 2.4,
+   "REL": 2.1,
+   "PERF": 2.9,
+   "COST": 2.7,
+   "SUS": 2.2
+  },
+  "overallBefore": 2.4,
+  "after": {
+   "OPS": 2.6,
+   "SEC": 2.6,
+   "REL": 2.8,
+   "PERF": 3.3,
+   "COST": 2.9,
+   "SUS": 3.2
+  },
+  "overallAfter": 2.9
+ },
+ "findings": {
+  "before": {
+   "critical": 5,
+   "high": 36
+  },
+  "after": {
+   "critical": 0,
+   "high": 16
+  }
+ }
+}

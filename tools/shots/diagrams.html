@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>FirstSignal architecture</title>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Inter+Tight:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet" />
+<style>
+  :root { --paper:#F7F4EE; --ink:#0E1A2B; --muted:#5B6472; --line:#E3DDD2; --red:#E5372B; --green:#1F9D6B; --amber:#F2A33A; --blue:#2F6FEB; --card:#fff; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--paper); font-family:'Inter Tight',system-ui,sans-serif; color:var(--ink); }
+  .frame { width:1600px; height:900px; padding:48px 56px; position:relative; }
+  h1 { font-family:'Instrument Serif',serif; font-weight:400; font-size:54px; margin:0; letter-spacing:-0.01em; }
+  .sub { color:var(--muted); font-size:18px; margin-top:6px; }
+  .tag { display:inline-block; font-family:'JetBrains Mono',monospace; font-size:14px; padding:5px 12px; border-radius:999px; margin-bottom:14px; }
+  svg text { font-family:'Inter Tight',sans-serif; }
+  .mono { font-family:'JetBrains Mono',monospace; }
+</style>
+</head>
+<body>
+<div id="before" class="frame">
+  <span class="tag" style="background:#FDE7E4;color:#B9241A">BEFORE · v1 · what the review flagged</span>
+  <h1>Everything happens before the report is saved.</h1>
+  <div class="sub">One synchronous Lambda per report, sharing an account limit of <b>10 concurrent executions</b> and Bedrock’s <b>200 requests/min</b>.</div>
+  <svg width="1490" height="640" viewBox="0 0 1490 640" style="margin-top:26px">
+    <defs>
+      <marker id="a" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#0E1A2B"/></marker>
+      <marker id="ar" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#E5372B"/></marker>
+    </defs>
+    <!-- citizen -->
+    <g><rect x="0" y="230" width="170" height="110" rx="22" fill="#fff" stroke="#E3DDD2"/><text x="85" y="278" text-anchor="middle" font-size="20" font-weight="600">Citizen</text><text x="85" y="305" text-anchor="middle" font-size="14" fill="#5B6472">1,200 in 120 s</text></g>
+    <line x1="170" y1="285" x2="250" y2="285" stroke="#0E1A2B" stroke-width="2.5" marker-end="url(#a)"/>
+    <g><rect x="252" y="230" width="190" height="110" rx="22" fill="#fff" stroke="#E3DDD2"/><text x="347" y="275" text-anchor="middle" font-size="18" font-weight="600">API Gateway</text><text x="347" y="300" text-anchor="middle" font-size="14" fill="#5B6472">POST /reports</text></g>
+    <line x1="442" y1="285" x2="520" y2="285" stroke="#0E1A2B" stroke-width="2.5" marker-end="url(#a)"/>
+    <!-- intake lambda big box -->
+    <g><rect x="522" y="60" width="620" height="450" rx="28" fill="#FDE7E4" stroke="#E5372B" stroke-width="2" stroke-dasharray="8 6"/>
+      <text x="548" y="98" font-size="20" font-weight="700" fill="#B9241A">Intake Lambda · synchronous · 29 s</text>
+      <text x="548" y="124" font-size="14" fill="#B9241A">holds 1 of only 10 slots for 2–6 s per report</text>
+      <g font-size="16" font-weight="500">
+        <rect x="560" y="150" width="250" height="52" rx="14" fill="#fff" stroke="#E3DDD2"/><text x="580" y="182">① Rekognition labels</text>
+        <rect x="560" y="214" width="250" height="52" rx="14" fill="#fff" stroke="#E3DDD2"/><text x="580" y="246">② Nova Micro · language</text>
+        <rect x="560" y="278" width="250" height="52" rx="14" fill="#fff" stroke="#E3DDD2"/><text x="580" y="310">③ Location · geocode</text>
+        <rect x="560" y="342" width="250" height="52" rx="14" fill="#fff" stroke="#E5372B"/><text x="580" y="374">④ Nova Lite · triage</text>
+        <rect x="860" y="150" width="250" height="52" rx="14" fill="#fff" stroke="#E3DDD2"/><text x="880" y="182">⑥ Geofences · SNS</text>
+        <rect x="860" y="214" width="250" height="52" rx="14" fill="#fff" stroke="#E3DDD2"/><text x="880" y="246">⑦ Translate + Polly reply</text>
+        <rect x="860" y="342" width="250" height="52" rx="14" fill="#0E1A2B"/><text x="880" y="374" fill="#fff" font-weight="600">⑤ DynamoDB · PutItem</text>
+      </g>
+      <text x="560" y="440" font-size="15" fill="#B9241A" class="mono">intake.py:97  table.put_item(...)  ← only after ①–④ succeed</text>
+      <text x="560" y="470" font-size="15" fill="#B9241A">Any throttle or error before ⑤ → HTTP 500 → the report is gone</text>
+    </g>
+    <line x1="1142" y1="285" x2="1220" y2="285" stroke="#E5372B" stroke-width="2.5" marker-end="url(#ar)"/>
+    <g><rect x="1222" y="200" width="260" height="170" rx="22" fill="#fff" stroke="#E5372B" stroke-width="2"/>
+      <text x="1352" y="248" text-anchor="middle" font-size="44" font-family="Instrument Serif" fill="#E5372B">772 lost</text>
+      <text x="1352" y="282" text-anchor="middle" font-size="16" fill="#0E1A2B">of 1,200 reports</text>
+      <text x="1352" y="310" text-anchor="middle" font-size="16" fill="#0E1A2B">181 of 288 critical</text>
+      <text x="1352" y="342" text-anchor="middle" font-size="14" fill="#5B6472">0 alarms fired</text></g>
+    <text x="0" y="600" font-size="16" fill="#5B6472" class="mono">REL01-BP03 · REL04-BP02 · REL05-BP01 · PERF02-BP04 · OPS06-BP01  (Critical, Agent Toolkit Well-Architected Review)</text>
+  </svg>
+</div>
+
+<div id="after" class="frame">
+  <span class="tag" style="background:#DDF3EA;color:#14724D">AFTER · v2 · what we changed</span>
+  <h1>Store first. Then let the AI catch up — critical first.</h1>
+  <div class="sub">Same account, same limits (10 Lambdas · 200 RPM). No compute in the accept path; queues feed AI at the speed quotas allow.</div>
+  <svg width="1490" height="640" viewBox="0 0 1490 640" style="margin-top:26px">
+    <defs>
+      <marker id="b" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#0E1A2B"/></marker>
+      <marker id="g" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1F9D6B"/></marker>
+    </defs>
+    <g><rect x="0" y="40" width="150" height="96" rx="20" fill="#fff" stroke="#E3DDD2"/><text x="75" y="84" text-anchor="middle" font-size="19" font-weight="600">Citizen</text><text x="75" y="108" text-anchor="middle" font-size="13" fill="#5B6472">202 in &lt;1 s</text></g>
+    <line x1="150" y1="88" x2="210" y2="88" stroke="#1F9D6B" stroke-width="2.5" marker-end="url(#g)"/>
+    <g><rect x="212" y="22" width="330" height="132" rx="20" fill="#DDF3EA" stroke="#1F9D6B" stroke-width="2"/>
+      <text x="232" y="56" font-size="18" font-weight="700" fill="#14724D">API Gateway → DynamoDB</text>
+      <text x="232" y="80" font-size="14" fill="#14724D">service integration · no Lambda</text>
+      <text x="232" y="104" font-size="13" fill="#14724D" class="mono">attribute_not_exists(clientReportId)</text>
+      <text x="232" y="126" font-size="13" fill="#14724D">validated · idempotent · lane at the edge</text></g>
+    <line x1="542" y1="88" x2="610" y2="88" stroke="#0E1A2B" stroke-width="2.5" marker-end="url(#b)"/>
+    <g><rect x="612" y="40" width="210" height="96" rx="20" fill="#0E1A2B"/><text x="717" y="82" text-anchor="middle" font-size="17" fill="#fff" font-weight="600">DynamoDB</text><text x="717" y="106" text-anchor="middle" font-size="13" fill="#C9D3E3">RECEIVED · PITR · Stream</text></g>
+    <line x1="822" y1="88" x2="890" y2="88" stroke="#0E1A2B" stroke-width="2.5" marker-end="url(#b)"/>
+    <g><rect x="892" y="40" width="220" height="96" rx="20" fill="#fff" stroke="#E3DDD2"/><text x="1002" y="82" text-anchor="middle" font-size="17" font-weight="600">EventBridge Pipes</text><text x="1002" y="106" text-anchor="middle" font-size="13" fill="#5B6472">filter by lane</text></g>
+    <path d="M1112 70 C 1170 70, 1170 40, 1230 40" stroke="#E5372B" stroke-width="2.5" fill="none" marker-end="url(#b)"/>
+    <path d="M1112 106 C 1170 106, 1170 150, 1230 150" stroke="#0E1A2B" stroke-width="2.5" fill="none" marker-end="url(#b)"/>
+    <g><rect x="1232" y="4" width="250" height="74" rx="18" fill="#FDE7E4" stroke="#E5372B"/><text x="1252" y="36" font-size="16" font-weight="700" fill="#B9241A">SQS · critical lane</text><text x="1252" y="60" font-size="13" fill="#B9241A">toggle or life-threat words · DLQ</text></g>
+    <g><rect x="1232" y="116" width="250" height="74" rx="18" fill="#fff" stroke="#E3DDD2"/><text x="1252" y="148" font-size="16" font-weight="700">SQS · standard lane</text><text x="1252" y="172" font-size="13" fill="#5B6472">DLQ</text></g>
+    <path d="M1357 190 L1357 250" stroke="#0E1A2B" stroke-width="2.5" marker-end="url(#b)"/>
+    <!-- worker -->
+    <g><rect x="612" y="252" width="870" height="230" rx="26" fill="#fff" stroke="#0E1A2B" stroke-width="1.5"/>
+      <text x="636" y="288" font-size="19" font-weight="700">Triage worker (Lambda) · concurrency budget: critical 4 · standard 2 · partial-batch retries</text>
+      <g font-size="15" font-weight="500">
+        <rect x="636" y="310" width="190" height="50" rx="14" fill="#F7F4EE"/><text x="652" y="341">Rekognition · language</text>
+        <rect x="840" y="310" width="200" height="50" rx="14" fill="#FDF0DC"/><text x="856" y="341">Bedrock Guardrail</text>
+        <rect x="1054" y="310" width="140" height="50" rx="14" fill="#DDF3EA"/><text x="1070" y="341">Nova Lite</text>
+        <rect x="1208" y="310" width="122" height="50" rx="14" fill="#E3ECFD"/><text x="1222" y="341">Nova Micro</text>
+        <rect x="1344" y="310" width="116" height="50" rx="14" fill="#ECEEF1"/><text x="1360" y="341">rules</text>
+      </g>
+      <text x="1194" y="337" font-size="16" fill="#5B6472">→</text><text x="1330" y="337" font-size="16" fill="#5B6472">→</text>
+      <text x="636" y="398" font-size="15" fill="#5B6472">adaptive retries · guardrail-flagged → human REVIEW · rules = PROVISIONAL, re-triaged every 2 min by Scheduler</text>
+      <text x="636" y="428" font-size="15" fill="#5B6472">idempotent conditional write → Location geofences → EventBridge → wrist alert (DLQ) · SNS P1</text>
+      <text x="636" y="458" font-size="15" fill="#14724D" font-weight="600">CloudWatch: 6 alarms · ops dashboard · X-Ray · EMF metrics      CDK Aspects fail synth on regressions</text>
+    </g>
+    <g><rect x="0" y="252" width="560" height="230" rx="26" fill="#DDF3EA" stroke="#1F9D6B" stroke-width="2"/>
+      <text x="28" y="300" font-size="20" font-weight="700" fill="#14724D">Same 1,200 people · same account · same limits</text>
+      <text x="28" y="364" font-size="58" font-family="Instrument Serif" fill="#14724D">0 lost</text>
+      <text x="230" y="364" font-size="22" fill="#14724D">(was 772)</text>
+      <text x="28" y="410" font-size="18" fill="#14724D">0 of 288 critical lost (was 181) · 0 duplicates</text>
+      <text x="28" y="440" font-size="18" fill="#14724D">on the map in 0.69 s p95 · 0 throttles · 0 5XX</text></g>
+    <text x="0" y="600" font-size="16" fill="#5B6472" class="mono">Fixes: REL01-BP03 · REL04-BP02 · REL04-BP04 · REL05-BP01/02/03 · REL10-BP03 · PERF02-BP04 · OPS06-BP01 · GENSEC04-BP02 · REL09-BP01</text>
+  </svg>
+</div>
+<div id="guardrail" class="frame" style="height:620px">
+  <span class="tag" style="background:#E3ECFD;color:#1F4FB0">LOCK IT IN · CDK Aspects from the review</span>
+  <h1>Reintroduce a v1 mistake, and the build fails.</h1>
+  <div style="margin-top:28px;background:#0E1A2B;border-radius:22px;padding:28px 34px;font-family:'JetBrains Mono',monospace;font-size:19px;line-height:1.75;color:#C9D3E3;box-shadow:0 28px 56px -20px rgba(14,26,43,.35)">
+    <div><span style="color:#8AA0BF">$</span> npx cdk synth FirstSignal-After -c demoRegression=queue-without-dlq</div>
+    <div style="color:#FF8A80">ERROR [FS-02] Queue FirstSignal-After/QuickFixQueue/Resource has no dead-letter queue:</div>
+    <div style="color:#FF8A80">&nbsp;&nbsp;failed reports would be retried forever or silently dropped.</div>
+    <div style="margin-top:14px"><span style="color:#8AA0BF">$</span> npx cdk synth FirstSignal-After -c demoRegression=table-without-pitr</div>
+    <div style="color:#FF8A80">ERROR [FS-03] Table FirstSignal-After/QuickFixTable/Resource must enable point-in-time recovery (life-safety records).</div>
+    <div style="margin-top:14px"><span style="color:#8AA0BF">$</span> npx cdk synth FirstSignal-After</div>
+    <div style="color:#7EE2B8">✓ FS-01 storage-first intake · FS-02 DLQs · FS-03 PITR · FS-04 tracing + log retention</div>
+  </div>
+</div>
+</body>
+</html>

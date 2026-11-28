@@ -1,0 +1,68 @@
+{
+ "schema_version": "wa-review.manifest.v1",
+ "provenance": {
+  "index_url": "https://docs.aws.amazon.com/wellarchitected/latest/framework/toc-contents.json",
+  "retrieved_at": "2026-11-28T21:49:16Z",
+  "method": "HTTPS GET (index reachability also verified via aws___read_documentation)",
+  "index_chars": 34791
+ },
+ "top_level_sections_with_children": [
+  "Cloud Foundations",
+  "Cloud Workloads"
+ ],
+ "pillars": {
+  "Cost optimization": {
+   "prefix": "COST",
+   "questions": 10,
+   "bps": 33
+  },
+  "Cloud Foundations": {
+   "prefix": "FND",
+   "questions": 7,
+   "bps": 45
+  },
+  "Operational excellence": {
+   "prefix": "OPS",
+   "questions": 7,
+   "bps": 28
+  },
+  "Performance efficiency": {
+   "prefix": "PERF",
+   "questions": 5,
+   "bps": 26
+  },
+  "Reliability": {
+   "prefix": "REL",
+   "questions": 13,
+   "bps": 63
+  },
+  "Security": {
+   "prefix": "SEC",
+   "questions": 11,
+   "bps": 52
+  },
+  "Sustainability": {
+   "prefix": "SUS",
+   "questions": 4,
+   "bps": 14
+  }
+ },
+ "totals": {
+  "pillars": 7,
+  "questions": 57,
+  "bps": 261
+ },
+ "sanity": {
+  "bp_share_by_pillar": {
+   "Cost optimization": 0.126,
+   "Cloud Foundations": 0.172,
+   "Operational excellence": 0.107,
+   "Performance efficiency": 0.1,
+   "Reliability": 0.241,
+   "Security": 0.199,
+   "Sustainability": 0.054
+  }
+ },
+ "errors": [],
+ "valid": true
+}

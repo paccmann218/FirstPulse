@@ -1,0 +1,167 @@
+{
+ "bpsEvaluated": 261,
+ "manifestTotal": 261,
+ "statusDistribution": {
+  "Partially Implemented": 136,
+  "Implemented": 32,
+  "Not Implemented": 65,
+  "Cannot Determine": 9,
+  "Not Applicable": 19
+ },
+ "riskCounts": {
+  "Medium": 89,
+  "Low": 96,
+  "High": 16
+ },
+ "pillars": {
+  "OPS": {
+   "name": "Operational Excellence",
+   "bps": 28,
+   "questions": 7,
+   "derivedScore": 2.6,
+   "coverage": 0.393,
+   "status": {
+    "Partially Implemented": 18,
+    "Implemented": 2,
+    "Not Implemented": 8
+   },
+   "risk": {
+    "Medium": 9,
+    "Low": 12,
+    "High": 5
+   }
+  },
+  "SEC": {
+   "name": "Security",
+   "bps": 52,
+   "questions": 11,
+   "derivedScore": 2.6,
+   "coverage": 0.409,
+   "status": {
+    "Partially Implemented": 26,
+    "Not Implemented": 13,
+    "Cannot Determine": 4,
+    "Implemented": 5,
+    "Not Applicable": 4
+   },
+   "risk": {
+    "Medium": 22,
+    "Low": 16,
+    "High": 1
+   }
+  },
+  "REL": {
+   "name": "Reliability",
+   "bps": 63,
+   "questions": 13,
+   "derivedScore": 2.8,
+   "coverage": 0.443,
+   "status": {
+    "Partially Implemented": 36,
+    "Not Implemented": 16,
+    "Implemented": 9,
+    "Not Applicable": 2
+   },
+   "risk": {
+    "Medium": 31,
+    "High": 8,
+    "Low": 13
+   }
+  },
+  "PERF": {
+   "name": "Performance Efficiency",
+   "bps": 26,
+   "questions": 5,
+   "derivedScore": 3.3,
+   "coverage": 0.587,
+   "status": {
+    "Partially Implemented": 17,
+    "Implemented": 5,
+    "Not Applicable": 3,
+    "Not Implemented": 1
+   },
+   "risk": {
+    "Medium": 5,
+    "Low": 12,
+    "High": 1
+   }
+  },
+  "COST": {
+   "name": "Cost Optimization",
+   "bps": 33,
+   "questions": 10,
+   "derivedScore": 2.9,
+   "coverage": 0.484,
+   "status": {
+    "Not Implemented": 9,
+    "Partially Implemented": 14,
+    "Implemented": 8,
+    "Not Applicable": 2
+   },
+   "risk": {
+    "Medium": 3,
+    "Low": 20
+   }
+  },
+  "SUS": {
+   "name": "Sustainability",
+   "bps": 14,
+   "questions": 4,
+   "derivedScore": 3.2,
+   "coverage": 0.538,
+   "status": {
+    "Partially Implemented": 8,
+    "Not Implemented": 2,
+    "Implemented": 3,
+    "Not Applicable": 1
+   },
+   "risk": {
+    "Low": 8,
+    "Medium": 2
+   }
+  },
+  "FND": {
+   "name": "Cloud Foundations",
+   "bps": 45,
+   "questions": 7,
+   "derivedScore": 2.0,
+   "coverage": 0.258,
+   "status": {
+    "Not Implemented": 16,
+    "Cannot Determine": 5,
+    "Partially Implemented": 17,
+    "Not Applicable": 7
+   },
+   "risk": {
+    "Medium": 17,
+    "Low": 15,
+    "High": 1
+   }
+  }
+ },
+ "questions": 57,
+ "questionStatus": {
+  "Partially Implemented": 53,
+  "Not Implemented": 2,
+  "Implemented": 2
+ },
+ "lens": {
+  "bps": 51,
+  "manifest": 51,
+  "status": {
+   "Implemented": 11,
+   "Partially Implemented": 19,
+   "Not Applicable": 15,
+   "Not Implemented": 6
+  },
+  "risk": {
+   "Medium": 10,
+   "Low": 13,
+   "High": 2
+  },
+  "derivedScore": 3.3,
+  "coverage": 0.569
+ },
+ "errors": [],
+ "overallMaturityDerived": 2.9
+}
