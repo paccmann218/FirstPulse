@@ -1,0 +1,66 @@
+@startuml FirstSignal-v1
+!pragma layout smetana
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam rectangle { RoundCorner 12 }
+title FirstSignal v1 (stack FirstSignal-Before, us-east-1, account 889081505556)
+
+actor "Citizen\n(any phone, any language)" as citizen
+actor "Responder\n(console + Galaxy Watch via phone)" as responder
+
+rectangle "Public internet (untrusted)" #FFF7F0 {
+  node "CloudFront (OAC, default cert, no WAF)" as cf
+}
+rectangle "AWS account 889081505556 / us-east-1 (single Region, single stage)" #F5F7FB {
+  storage "S3 Site (SPA + config.json)" as site
+  node "API Gateway REST 'prod'\nno WAF · no stage throttling · no access logs" as apigw
+  rectangle "Lambda (account concurrency limit = 10)" #FDECEA {
+    component "Intake (sync pipeline, 29 s)" as intake
+    component "Uploads (presign PUT)" as uploads
+    component "ReportsApi (Scan)" as rapi
+    component "Sitrep" as sitrep
+    component "PushSubscribe" as psub
+    component "WristNotifier (Node)" as notifier
+  }
+  database "DynamoDB Reports\n(PITR off)" as ddb
+  database "DynamoDB PushSubscriptions" as subs
+  storage "S3 Media (photos, voice, replies)" as media
+  cloud "Amazon Bedrock\nNova Lite (triage) · Nova Micro (lang) · Nova Pro (sitrep)\nno Guardrails · 200/200/25 RPM" as bedrock
+  cloud "Rekognition · Polly" as ai
+  cloud "Comprehend · Translate · Transcribe\n(SubscriptionRequired → Nova fallback)" as nat
+  cloud "Location Service\nPlaces (reverse geocode) · Geofences · Maps key" as loc
+  queue "EventBridge rule\n(geofence ENTER)" as eb
+  queue "SNS P1Alerts (0 subscribers)" as sns
+  node "Cognito user pool (MFA off)" as cognito
+}
+cloud "Web Push service\n(FCM) → Android → Watch" as push
+
+citizen --> cf : HTTPS
+responder --> cf : HTTPS
+cf --> site : OAC
+citizen --> apigw : POST /reports, /uploads (public)
+citizen --> media : PUT presigned
+responder --> cognito : USER_PASSWORD_AUTH
+responder --> apigw : GET/PATCH /reports, /sitrep (JWT)
+apigw --> intake
+apigw --> uploads
+apigw --> rapi
+apigw --> sitrep
+apigw --> psub
+intake --> nat : try
+intake --> bedrock : language + triage + reply (sync)
+intake --> ai : labels, moderation, speech
+intake --> loc : reverse geocode, evaluate geofences
+intake --> ddb : PutItem (only after all AI calls)
+intake --> sns : P1
+intake --> media
+loc --> eb : ENTER events
+eb --> notifier
+notifier --> ddb
+notifier --> subs
+notifier --> push
+rapi --> ddb : full Scan every 4 s per console
+sitrep --> ddb
+sitrep --> bedrock
+psub --> subs
+@enduml

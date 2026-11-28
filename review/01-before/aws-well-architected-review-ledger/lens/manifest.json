@@ -1,0 +1,38 @@
+{
+ "provenance": {
+  "index_url": "https://docs.aws.amazon.com/wellarchitected/latest/generative-ai-lens/toc-contents.json",
+  "retrieved_at": "2026-11-28T15:24:31Z",
+  "index_chars": 11044
+ },
+ "prefixes": {
+  "GENCOST": {
+   "questions": 5,
+   "bps": 9
+  },
+  "GENOPS": {
+   "questions": 5,
+   "bps": 10
+  },
+  "GENPERF": {
+   "questions": 4,
+   "bps": 8
+  },
+  "GENREL": {
+   "questions": 6,
+   "bps": 10
+  },
+  "GENSEC": {
+   "questions": 6,
+   "bps": 10
+  },
+  "GENSUS": {
+   "questions": 3,
+   "bps": 4
+  }
+ },
+ "totals": {
+  "questions": 29,
+  "bps": 51
+ },
+ "valid": true
+}
