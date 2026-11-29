@@ -18,6 +18,10 @@ Here's what happens to each report:
 **Live demo:**
 - v2: https://d2csrya57cfbvt.cloudfront.net
 - v1, kept for comparison: https://dc2uyhrim2x4.cloudfront.net
+- Responder console: https://d2csrya57cfbvt.cloudfront.net/console. Press **Use demo login** to sign in as a demo responder.
+
+The demo login is optional. When `infra/.demo-login.local` (git-ignored, `{"email","password"}`) exists at deploy time, its credentials ship in the public `config.json`, so treat that account as public. To turn it off, disable the Cognito user and redeploy without the file:
+`aws cognito-idp admin-disable-user --user-pool-id <UserPoolId> --username demo@firstsignal.demo --profile homesafe`
 
 ## Before → after: what the AWS Well-Architected review changed
 

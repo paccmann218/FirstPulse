@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { AnimatePresence, motion } from 'motion/react';
 import {
-  CheckCircle2, ClipboardList, Clock, Languages, LogOut, MapPin, Radio, Sparkles, Truck, Users, X,
+  ArrowRight, CheckCircle2, ClipboardList, Clock, Languages, LogOut, MapPin, Radio, Sparkles, Truck, Users, X,
 } from 'lucide-react';
 import AnimatedList from '@/components/AnimatedList';
 import BellToggle from '@/components/BellToggle';
@@ -24,19 +24,28 @@ export default function Console() {
   const [authed, setAuthed] = useState<boolean>(() => !!getToken());
   useEffect(() => { loadConfig().then(setCfg); }, []);
   if (!cfg) return <div className="grain flex min-h-screen items-center justify-center bg-paper"><SignalMark /></div>;
-  return authed ? <Dashboard cfg={cfg} onSignOut={() => { signOut(); setAuthed(false); }} /> : <Login onDone={() => setAuthed(true)} />;
+  return authed ? <Dashboard cfg={cfg} onSignOut={() => { signOut(); setAuthed(false); }} /> : <Login cfg={cfg} onDone={() => setAuthed(true)} />;
 }
 
 // ---------------------------------------------------------------- login
-function Login({ onDone }: { onDone: () => void }) {
+function Login({ cfg, onDone }: { cfg: AppConfig; onDone: () => void }) {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [busy, setBusy] = useState(false);
+  const [busy, setBusy] = useState<false | 'form' | 'demo'>(false);
   const [err, setErr] = useState<string | null>(null);
-  async function submit(e: React.FormEvent) {
+  async function go(kind: 'form' | 'demo', user: string, pass: string) {
+    setBusy(kind); setErr(null);
+    try { await signIn(user.trim(), pass); onDone(); } catch (x: any) { setErr(x.message); setBusy(false); }
+  }
+  function submit(e: React.FormEvent) {
     e.preventDefault();
-    setBusy(true); setErr(null);
-    try { await signIn(email.trim(), password); onDone(); } catch (x: any) { setErr(x.message); } finally { setBusy(false); }
+    go('form', email, password);
+  }
+  function demoSignIn() {
+    if (!cfg.demo) return;
+    // Fill the form so it's visible what happens, then sign in with the public demo responder.
+    setEmail(cfg.demo.email); setPassword(cfg.demo.password);
+    go('demo', cfg.demo.email, cfg.demo.password);
   }
   return (
     <div className="grain grid min-h-screen bg-paper lg:grid-cols-2">
@@ -57,15 +66,38 @@ function Login({ onDone }: { onDone: () => void }) {
           <div className="lg:hidden"><Wordmark /></div>
           <h2 className="mt-8 font-display text-4xl text-ink lg:mt-0">Sign in</h2>
           <p className="mt-1 text-sm text-muted">Emergency operations staff only.</p>
-          <label className="mt-8 block text-xs font-medium text-ink-2">Email</label>
+          {cfg.demo && (
+            <>
+              <div className="mt-8 rounded-[22px] border border-line bg-card p-4 shadow-card">
+                <div className="flex items-start gap-3">
+                  <span className="flex size-10 shrink-0 items-center justify-center rounded-2xl bg-sky-soft text-sky">
+                    <Sparkles className="size-5" />
+                  </span>
+                  <div className="min-w-0">
+                    <p className="font-semibold text-ink">Just looking around?</p>
+                    <p className="mt-0.5 text-sm leading-snug text-muted">Sign in as a demo responder. Every report here is synthetic.</p>
+                  </div>
+                </div>
+                <button type="button" onClick={demoSignIn} disabled={!!busy}
+                  className="mt-4 flex w-full items-center justify-center gap-2 rounded-full bg-signal py-3 font-semibold text-white shadow-card transition hover:bg-signal-deep disabled:opacity-60">
+                  {busy === 'demo' ? 'Signing in…' : <>Use demo login <ArrowRight className="size-4" /></>}
+                </button>
+                <p className="mt-2.5 text-center font-mono text-[11px] text-faint">{cfg.demo.email}</p>
+              </div>
+              <div className="mt-6 flex items-center gap-3 text-xs text-faint">
+                <span className="h-px flex-1 bg-line" />or use your own account<span className="h-px flex-1 bg-line" />
+              </div>
+            </>
+          )}
+          <label className={cn('block text-xs font-medium text-ink-2', cfg.demo ? 'mt-5' : 'mt-8')}>Email</label>
           <input value={email} onChange={e => setEmail(e.target.value)} type="email" autoComplete="username" required
             className="mt-1.5 w-full rounded-2xl border border-line bg-card px-4 py-3 text-ink shadow-card outline-none focus:border-ink/30" />
           <label className="mt-4 block text-xs font-medium text-ink-2">Password</label>
           <input value={password} onChange={e => setPassword(e.target.value)} type="password" autoComplete="current-password" required
             className="mt-1.5 w-full rounded-2xl border border-line bg-card px-4 py-3 text-ink shadow-card outline-none focus:border-ink/30" />
           {err && <p className="mt-3 text-sm text-signal-deep">{err}</p>}
-          <button disabled={busy} className="mt-6 w-full rounded-full bg-ink py-3.5 font-semibold text-paper shadow-card transition hover:bg-ink-2 disabled:opacity-60">
-            {busy ? 'Signing in…' : 'Sign in'}
+          <button disabled={!!busy} className="mt-6 w-full rounded-full bg-ink py-3.5 font-semibold text-paper shadow-card transition hover:bg-ink-2 disabled:opacity-60">
+            {busy === 'form' ? 'Signing in…' : 'Sign in'}
           </button>
           <p className="mt-6 text-xs text-muted">Secured by Amazon Cognito.</p>
         </form>

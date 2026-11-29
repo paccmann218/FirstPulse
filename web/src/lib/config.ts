@@ -16,6 +16,8 @@ export interface AppConfig {
   mapKey: string;
   vapidPublicKey: string;
   teams: Team[];
+  /** Public demo responder, present only when the stage ships one (one-click sign-in for judges). */
+  demo?: { email: string; password: string };
 }
 
 let cached: Promise<AppConfig> | null = null;

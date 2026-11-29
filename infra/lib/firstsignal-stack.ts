@@ -428,6 +428,10 @@ export class FirstSignalStack extends cdk.Stack {
       errorResponses: [403, 404].map(code => ({ httpStatus: code, responseHttpStatus: 200, responsePagePath: '/index.html' })),
     });
     const webDist = path.join(ROOT, 'web', 'dist');
+    // Optional one-click demo responder for judges (git-ignored; the account is created out of band and
+    // can be disabled after judging). Its password is public by design: it ships in config.json.
+    const demoFile = path.join(ROOT, 'infra', '.demo-login.local');
+    const demo = fs.existsSync(demoFile) ? JSON.parse(fs.readFileSync(demoFile, 'utf8')) as { email: string; password: string } : undefined;
     if (fs.existsSync(webDist)) {
       new s3deploy.BucketDeployment(this, 'DeployWeb', {
         destinationBucket: site,
@@ -438,6 +442,7 @@ export class FirstSignalStack extends cdk.Stack {
             stage: props.stage, intakeMode: 'async', apiUrl: api.url, region: this.region,
             userPoolId: userPool.userPoolId, userPoolClientId: userPoolClient.userPoolClientId,
             mapKey: mapKeyValue.getResponseField('Key'), vapidPublicKey: props.vapid.publicKey, teams,
+            ...(demo ? { demo } : {}),
           }),
         ],
         memoryLimit: 512,
