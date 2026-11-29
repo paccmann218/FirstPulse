@@ -72,7 +72,11 @@ export default function MapView({
       }
     });
     map.current = m;
-    return () => { m.remove(); map.current = null; markers.current.clear(); loaded.current = false; };
+    return () => {
+      m.remove(); map.current = null; markers.current.clear(); loaded.current = false;
+      // The pin belonged to this map instance; drop it so the pin effect re-creates it on the next map.
+      pinMarker.current = null;
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [cfg.mapKey, style]);
 
@@ -118,7 +122,7 @@ export default function MapView({
     if (!pin) { pinMarker.current?.remove(); pinMarker.current = null; return; }
     if (!pinMarker.current) {
       const div = document.createElement('div');
-      div.className = 'fs-pin';
+      div.className = 'fs-pin fs-me';
       div.innerHTML = '<span class="halo" style="background:#E5372B"></span><span class="dot" style="background:#E5372B"></span>';
       pinMarker.current = new maplibregl.Marker({ element: div, draggable: !!onPinMove }).setLngLat(pin).addTo(m);
       pinMarker.current.on('dragend', () => {

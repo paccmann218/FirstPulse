@@ -113,6 +113,7 @@ This brief holds everything the video pipeline needs. All paths are relative to 
 | `video/assets/after/review-scorecard-before.png` · `review-scorecard-after.png` · `score-delta.png` | Review scorecards and pillar delta (generated; see §9) |
 | `video/assets/after/guardrail-fs02.png` | Terminal card of the CDK guardrail failing a regression (generated) |
 | `video/assets/after/landing-*.png` · `console-*.png` | Product screenshots, desktop and phone |
+| `video/assets/after/report-desktop.png` · `report-desktop-life-threat.png` · `report-phone.png` | Current citizen report page (redesigned after the flow recordings: numbered form, map card, floating send panel). The `*-citizen-flow-*` clips show the earlier layout of the same page |
 | `video/assets/after/aws-stack-before-review.png` · `aws-stack-after-review.png` | Landing-page stack grid, "16 AWS services" vs "20 AWS services": every service at once, grouped by lane, with each lane's measured surge result (red for v1, green for v2). Cut between the two for a before/after beat, or use the "after" frame behind VO-3 |
 
 ### Code snippets to flash on screen (keep each under 2 s)

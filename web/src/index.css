@@ -85,6 +85,9 @@
 .fs-pin .dot { position: absolute; inset: 0; border-radius: 9999px; border: 2.5px solid #fff; box-shadow: 0 2px 8px rgb(14 26 43 / 0.35); }
 .fs-pin .halo { position: absolute; inset: 0; border-radius: 9999px; animation: var(--animate-ping-slow); }
 .fs-pin.selected .dot { transform: scale(1.35); box-shadow: 0 0 0 4px rgb(14 26 43 / 0.18), 0 2px 8px rgb(14 26 43 / 0.35); }
+.fs-pin.fs-me { width: 24px; height: 24px; cursor: grab; }
+.fs-pin.fs-me .dot { border-width: 4px; box-shadow: 0 0 0 1px rgb(229 55 43 / 0.35), 0 8px 18px -4px rgb(14 26 43 / 0.45); }
+.fs-pin.fs-me .halo { inset: -4px; opacity: 0.55; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; }

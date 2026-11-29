@@ -1,7 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { AnimatePresence, motion } from 'motion/react';
-import { Camera, Check, ChevronDown, LocateFixed, Minus, Phone, Plus, RotateCcw, Volume2, X } from 'lucide-react';
+import {
+  Check, DoorOpen, Flame, HeartPulse, ImagePlus, Languages, LifeBuoy, LocateFixed, MapPin, Mic, Minus, Phone, Pill, Plus, RotateCcw,
+  Siren, Users, Volume2, Waves, X, Zap,
+} from 'lucide-react';
 import HoldButton from '@/components/HoldButton';
 import VoicePill from '@/components/VoicePill';
 import StatusMark from '@/components/StatusMark';
@@ -12,7 +15,14 @@ import { api, uploadFile, type CitizenStatus, type Priority, type SubmitResult }
 import { CATEGORY, LANGUAGE_LABEL, PRIORITY, uuid } from '@/lib/meta';
 import { cn } from '@/lib/utils';
 
-const QUICK = ['Water is rising', 'Someone is trapped', 'Someone is injured', 'We need to evacuate', 'Fire', 'Need medicine'];
+const QUICK = [
+  { label: 'Water is rising', icon: Waves, tone: 'text-sky' },
+  { label: 'Someone is trapped', icon: LifeBuoy, tone: 'text-signal' },
+  { label: 'Someone is injured', icon: HeartPulse, tone: 'text-signal' },
+  { label: 'We need to evacuate', icon: DoorOpen, tone: 'text-amber-deep' },
+  { label: 'Fire', icon: Flame, tone: 'text-amber-deep' },
+  { label: 'Need medicine', icon: Pill, tone: 'text-ok' },
+];
 const PRESETS: { name: string; at: [number, number] }[] = [
   { name: 'Meyerland', at: [-95.4655, 29.6879] },
   { name: 'Fifth Ward', at: [-95.3349, 29.7995] },
@@ -148,10 +158,19 @@ export default function Report() {
     setResult(null); setError(null); setPhase('form'); clientReportId.current = uuid();
   }
 
+  function toggleQuick(q: string) {
+    const token = `${q}.`;
+    setText(t => (t.includes(token) ? t.replace(token, '').replace(/\s{2,}/g, ' ').trim() : t ? `${t.trim()} ${token}` : token));
+  }
+
+  const area = posSource === 'preset' && pos ? PRESETS.find(p => p.at[0] === pos[0] && p.at[1] === pos[1])?.name ?? null : null;
+  const where = posSource === 'gps' ? `GPS ±${accuracy ?? '?'} m` : posSource === 'map' ? 'Pinned on map' : area ?? 'Finding you…';
+  const hasContent = !!(text.trim() || photo || audio);
+
   return (
     <div className="grain min-h-screen bg-paper">
       <header className="sticky top-0 z-30 border-b border-line/70 bg-paper/85 backdrop-blur-md">
-        <div className="mx-auto flex h-14 max-w-xl items-center justify-between px-4">
+        <div className="mx-auto flex h-14 max-w-xl items-center justify-between px-4 lg:h-16 lg:max-w-6xl lg:px-8">
           <Wordmark />
           <a href="tel:911" className="inline-flex items-center gap-1.5 rounded-full border border-signal/25 bg-signal-soft px-3 py-1.5 text-xs font-semibold text-signal-deep">
             <Phone className="size-3.5" /> Call 911 if you can
@@ -159,188 +178,297 @@ export default function Report() {
         </div>
       </header>
 
-      <main className="mx-auto max-w-xl px-4 pb-40 pt-6">
-        <AnimatePresence mode="wait">
-          {phase === 'form' || phase === 'error' ? (
-            <motion.div key="form" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }}>
-              <h1 className="font-display text-[42px] leading-[1.02] text-ink">Tell us what’s happening.</h1>
-              <p className="mt-2 text-[15px] text-muted">Write or speak in any language. We’ll translate it for responders.</p>
-
-              {/* message */}
-              <section className="mt-6 rounded-3xl border border-line bg-card p-4 shadow-card">
-                <div className="relative">
-                  <textarea
-                    value={interim ? `${text}${text ? ' ' : ''}${interim}` : text}
-                    onChange={e => setText(e.target.value)}
-                    rows={5}
-                    placeholder="e.g. Water is coming into the house, my grandmother can’t walk…"
-                    className="w-full resize-none rounded-2xl bg-paper/60 p-4 pr-4 text-[17px] leading-relaxed text-ink outline-none placeholder:text-faint focus:bg-paper"
-                  />
-                </div>
-                <div className="mt-3 flex items-center justify-between gap-3">
-                  <div className="flex items-center gap-3">
-                    <VoicePill
-                      mode="toggle"
-                      reactive="mic"
-                      accentColor="#E5372B"
-                      background="#0E1A2B"
-                      iconColor="#F7F4EE"
-                      size={52}
-                      ariaLabel="Record a voice note"
-                      onStart={() => startVoice()}
-                      onStop={() => stopVoice()}
-                    />
-                    <div className="text-xs leading-tight text-muted">
-                      {audio ? <span className="font-medium text-ok">Voice note attached ✓</span> : <>Tap to speak<br />in your language</>}
-                    </div>
-                  </div>
-                  <button
-                    onClick={() => fileInput.current?.click()}
-                    className="inline-flex items-center gap-2 rounded-full border border-line bg-paper px-4 py-2.5 text-sm font-medium text-ink hover:bg-paper-2"
-                  >
-                    <Camera className="size-4" /> {photo ? 'Change photo' : 'Add photo'}
-                  </button>
-                  <input ref={fileInput} type="file" accept="image/*" capture="environment" hidden onChange={e => setPhoto(e.target.files?.[0] ?? null)} />
-                </div>
-                {photoUrl && (
-                  <div className="relative mt-3 overflow-hidden rounded-2xl">
-                    <img src={photoUrl} alt="Your photo" className="max-h-56 w-full object-cover" />
-                    <button onClick={() => setPhoto(null)} className="absolute right-2 top-2 rounded-full bg-ink/70 p-1.5 text-paper"><X className="size-4" /></button>
-                  </div>
-                )}
-                <div className="mt-4 flex flex-wrap gap-2">
-                  {QUICK.map(q => (
-                    <button key={q} onClick={() => setText(t => (t ? `${t.trim()} ${q}.` : `${q}.`))}
-                      className="rounded-full bg-paper-2 px-3 py-1.5 text-[13px] text-ink-2 transition hover:bg-paper-3">
-                      {q}
-                    </button>
-                  ))}
-                </div>
-              </section>
-
-              {/* life threat + people */}
-              <section className="mt-4 grid gap-4 sm:grid-cols-[1fr_auto]">
-                <button
-                  onClick={() => setLifeThreat(v => !v)}
-                  className={cn(
-                    'flex items-center gap-4 rounded-3xl border p-4 text-left shadow-card transition',
-                    lifeThreat ? 'border-signal/40 bg-signal-soft' : 'border-line bg-card',
-                  )}
-                  aria-pressed={lifeThreat}
-                >
-                  <span className={cn('relative inline-flex h-8 w-14 shrink-0 rounded-full transition', lifeThreat ? 'bg-signal' : 'bg-paper-3')}>
-                    <span className={cn('absolute top-1 size-6 rounded-full bg-white shadow transition-all', lifeThreat ? 'left-7' : 'left-1')} />
-                  </span>
-                  <span>
-                    <span className={cn('block font-semibold', lifeThreat ? 'text-signal-deep' : 'text-ink')}>Someone is trapped or injured</span>
-                    <span className="block text-xs text-muted">Turn on if a life is in danger right now</span>
-                  </span>
-                </button>
-                <div className="flex items-center justify-between gap-3 rounded-3xl border border-line bg-card p-4 shadow-card">
-                  <span className="text-sm font-medium text-ink">People</span>
-                  <div className="flex items-center gap-2">
-                    <button onClick={() => setPeople(p => Math.max(1, p - 1))} className="flex size-9 items-center justify-center rounded-full bg-paper-2"><Minus className="size-4" /></button>
-                    <span className="w-6 text-center font-mono text-lg tabular">{people}</span>
-                    <button onClick={() => setPeople(p => Math.min(50, p + 1))} className="flex size-9 items-center justify-center rounded-full bg-paper-2"><Plus className="size-4" /></button>
-                  </div>
-                </div>
-              </section>
-
-              {/* location */}
-              <section className="mt-4 overflow-hidden rounded-3xl border border-line bg-card shadow-card">
-                <div className="flex items-center justify-between gap-3 p-4">
-                  <div>
-                    <div className="text-sm font-semibold text-ink">Your location</div>
-                    <div className="text-xs text-muted">
-                      {posSource === 'gps' && `From your phone’s GPS · ±${accuracy ?? '?'} m`}
-                      {posSource === 'map' && 'Pinned on the map'}
-                      {posSource === 'preset' && 'Demo location — tap the map to move the pin'}
-                      {!posSource && 'Finding you…'}
-                    </div>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <button onClick={locate} className="rounded-full bg-paper-2 p-2 text-ink" title="Use my GPS"><LocateFixed className="size-4" /></button>
-                    <label className="relative">
-                      <select
-                        className="appearance-none rounded-full bg-paper-2 py-2 pl-3 pr-8 text-xs font-medium text-ink outline-none"
-                        value=""
-                        onChange={e => { const p = PRESETS.find(x => x.name === e.target.value); if (p) { setPos(p.at); setPosSource('preset'); } }}
-                      >
-                        <option value="" disabled>Demo area</option>
-                        {PRESETS.map(p => <option key={p.name}>{p.name}</option>)}
-                      </select>
-                      <ChevronDown className="pointer-events-none absolute right-2.5 top-2.5 size-3.5 text-muted" />
-                    </label>
-                  </div>
-                </div>
-                {cfg && (
-                  <MapView
-                    cfg={cfg}
-                    style="Standard"
-                    className="h-48 w-full"
-                    pin={pos}
-                    zoom={12}
-                    center={pos ?? undefined}
-                    onPinMove={ll => { setPos(ll); setPosSource('map'); }}
-                  />
-                )}
-              </section>
-
-              {error && <p className="mt-4 rounded-2xl bg-signal-soft px-4 py-3 text-sm text-signal-deep">{error}</p>}
-              <p className="mt-6 text-center text-xs text-muted">Demo system with synthetic data. Not monitored by emergency services.</p>
-            </motion.div>
-          ) : phase === 'sending' ? (
-            <motion.div key="sending" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="pt-10">
-              <div className="flex flex-col items-center text-center">
-                <span className="relative flex size-28 items-center justify-center">
-                  <span className="absolute inset-0 rounded-full bg-signal/20 animate-ping-slow" />
-                  <span className="absolute inset-4 rounded-full bg-signal/25 animate-ping-slow [animation-delay:600ms]" />
-                  <span className="relative size-10 rounded-full bg-signal shadow-[0_0_0_10px_rgb(229_55_43/0.12)]" />
-                </span>
-                <h2 className="mt-8 font-display text-4xl text-ink">Sending your signal…</h2>
-                <p className="mt-2 text-muted">Stay where you are if it’s safe.</p>
+      <AnimatePresence mode="wait">
+        {phase === 'form' || phase === 'error' ? (
+          <motion.main
+            key="form"
+            initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }}
+            className="mx-auto max-w-xl px-4 pb-56 pt-6 lg:max-w-6xl lg:px-8 lg:pb-20 lg:pt-12"
+          >
+            <div className="flex flex-wrap items-end justify-between gap-x-10 gap-y-4">
+              <div>
+                <p className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.2em] text-signal">
+                  <SignalMark className="size-4" /> Emergency report
+                </p>
+                <h1 className="mt-3 font-display text-[42px] leading-[1.02] text-ink lg:text-[64px]">Tell us what’s happening.</h1>
+                <p className="mt-2 text-[15px] text-muted lg:text-base">Write or speak in any language. Responders read it in theirs.</p>
               </div>
-              <ul className="mx-auto mt-10 max-w-sm space-y-3">
-                {SEND_STEPS.map((s, i) => (
-                  <li key={s} className="flex items-center gap-3 rounded-2xl border border-line bg-card px-4 py-3 shadow-card">
-                    <StatusMark status={i < step ? 'done' : i === step ? 'running' : 'pending'} size={22} color="#0E1A2B" doneColor="#1F9D6B" />
-                    <span className={cn('text-sm', i <= step ? 'text-ink' : 'text-faint')}>{s}</span>
+              <ul className="hidden gap-2 lg:flex">
+                {[
+                  { icon: Languages, t: 'Any language' },
+                  { icon: Zap, t: 'Saved in under a second' },
+                  { icon: Users, t: 'Sent to your area’s team' },
+                ].map(x => (
+                  <li key={x.t} className="inline-flex items-center gap-2 rounded-full border border-line bg-card/70 px-3.5 py-2 text-xs font-medium text-ink-2">
+                    <x.icon className="size-3.5 text-muted" /> {x.t}
                   </li>
                 ))}
               </ul>
-            </motion.div>
-          ) : (
-            <motion.div key="done" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }}>
-              {result && <ResultCard r={result} onReset={reset} />}
-            </motion.div>
-          )}
-        </AnimatePresence>
-      </main>
+            </div>
 
-      {(phase === 'form' || phase === 'error') && (
-        <div className="fixed inset-x-0 bottom-0 z-30 border-t border-line/70 bg-paper/90 px-4 pb-[max(16px,env(safe-area-inset-bottom))] pt-3 backdrop-blur-md">
-          <div className="mx-auto max-w-xl">
-            <HoldButton
-              size="lg"
-              holdTime={1100}
-              backgroundColor="#E5372B"
-              fillColor="#9E1E15"
-              textColor="#FFFFFF"
-              fillTextColor="#FFFFFF"
-              radius={999}
-              glow
-              wave
-              doneLabel="Sending…"
-              onHold={send}
-              className="w-full"
-            >
-              Hold to send SOS
-            </HoldButton>
-            <p className="mt-2 text-center text-[11px] text-muted">Holding for a second prevents accidental sends</p>
-          </div>
-        </div>
-      )}
+            <div className="mt-7 grid gap-4 lg:mt-10 lg:grid-cols-[minmax(0,1.08fr)_minmax(0,0.92fr)] lg:gap-6">
+              {/* ---------- the report sheet ---------- */}
+              <div className="min-w-0">
+                <div className="overflow-hidden rounded-[28px] border border-line bg-card shadow-card">
+                  <section className="p-5 sm:p-6">
+                    <SectionLabel n="01" title="What’s happening" hint="Any language" />
+                    <div className="mt-4 rounded-2xl border border-line bg-paper/50 transition focus-within:border-ink/25 focus-within:bg-card focus-within:shadow-[0_0_0_4px_rgb(14_26_43/0.04)]">
+                      <textarea
+                        value={interim ? `${text}${text ? ' ' : ''}${interim}` : text}
+                        onChange={e => setText(e.target.value)}
+                        rows={4}
+                        placeholder="Water is coming into the house and my grandmother can’t walk…"
+                        className="block w-full resize-none bg-transparent px-4 pb-2 pt-4 text-[17px] leading-relaxed text-ink outline-none placeholder:text-faint"
+                      />
+                      <div className="flex items-center gap-2 border-t border-dashed border-line px-2.5 py-2.5">
+                        <VoicePill
+                          mode="toggle"
+                          reactive="mic"
+                          accentColor="#E5372B"
+                          background="#0E1A2B"
+                          iconColor="#F7F4EE"
+                          size={40}
+                          ariaLabel="Record a voice note"
+                          slideToCancel={false}
+                          onStart={() => startVoice()}
+                          onStop={() => stopVoice()}
+                        />
+                        <span className="mr-auto pl-1 text-xs leading-tight text-muted">
+                          {audio
+                            ? <span className="inline-flex items-center gap-1 font-medium text-ok"><Check className="size-3.5" strokeWidth={3} /> Voice note attached</span>
+                            : 'Tap to speak'}
+                        </span>
+                        {photoUrl && (
+                          <span className="relative">
+                            <img src={photoUrl} alt="Your photo" className="size-10 rounded-xl object-cover ring-2 ring-card" />
+                            <button onClick={() => setPhoto(null)} aria-label="Remove photo" className="absolute -right-1.5 -top-1.5 flex size-5 items-center justify-center rounded-full bg-ink text-paper">
+                              <X className="size-3" />
+                            </button>
+                          </span>
+                        )}
+                        <button
+                          onClick={() => fileInput.current?.click()}
+                          className="inline-flex items-center gap-2 rounded-full border border-line bg-card px-3.5 py-2 text-[13px] font-medium text-ink transition hover:border-ink/20 hover:bg-paper"
+                        >
+                          <ImagePlus className="size-4" /> {photo ? 'Change' : 'Photo'}
+                        </button>
+                        <input ref={fileInput} type="file" accept="image/*" capture="environment" hidden onChange={e => setPhoto(e.target.files?.[0] ?? null)} />
+                      </div>
+                    </div>
+                    <div className="mt-4 flex flex-wrap gap-2">
+                      {QUICK.map(q => {
+                        const on = text.includes(`${q.label}.`);
+                        return (
+                          <button
+                            key={q.label}
+                            onClick={() => toggleQuick(q.label)}
+                            aria-pressed={on}
+                            className={cn(
+                              'inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-[13px] transition',
+                              on ? 'border-ink bg-ink text-paper' : 'border-line bg-paper/60 text-ink-2 hover:border-ink/20 hover:bg-card',
+                            )}
+                          >
+                            <q.icon className={cn('size-3.5', on ? 'text-paper' : q.tone)} /> {q.label}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </section>
+
+                  <section className="border-t border-line p-5 sm:p-6">
+                    <SectionLabel n="02" title="Who needs help" />
+                    <button
+                      onClick={() => setLifeThreat(v => !v)}
+                      aria-pressed={lifeThreat}
+                      className={cn(
+                        'mt-4 flex w-full items-center gap-4 rounded-2xl border p-4 text-left transition',
+                        lifeThreat ? 'border-signal/50 bg-signal-soft shadow-[0_0_0_4px_rgb(229_55_43/0.08)]' : 'border-line bg-paper/50 hover:border-ink/20',
+                      )}
+                    >
+                      <span className={cn('relative flex size-11 shrink-0 items-center justify-center rounded-xl transition', lifeThreat ? 'bg-signal text-white shadow-[0_0_0_4px_rgb(229_55_43/0.18)]' : 'bg-signal-soft text-signal')}>
+                        <LifeBuoy className="relative size-5" />
+                      </span>
+                      <span className="min-w-0 flex-1">
+                        <span className={cn('block font-semibold', lifeThreat ? 'text-signal-deep' : 'text-ink')}>Someone is trapped or injured</span>
+                        <span className="block text-[13px] text-muted">A life is in danger right now. These reports go first.</span>
+                      </span>
+                      <span className={cn('relative inline-flex h-7 w-12 shrink-0 rounded-full transition', lifeThreat ? 'bg-signal' : 'bg-paper-3')}>
+                        <span className={cn('absolute top-1 size-5 rounded-full bg-white shadow transition-all', lifeThreat ? 'left-6' : 'left-1')} />
+                      </span>
+                    </button>
+                    <div className="mt-3 flex items-center gap-4 rounded-2xl border border-line bg-paper/50 p-4">
+                      <span className="hidden size-11 shrink-0 items-center justify-center rounded-xl bg-paper-2 text-ink sm:flex"><Users className="size-5" /></span>
+                      <span className="min-w-0 flex-1">
+                        <span className="block font-semibold text-ink">People with you</span>
+                        <span className="block text-[13px] text-muted">Including yourself</span>
+                      </span>
+                      <div className="flex items-center rounded-full border border-line bg-card p-1">
+                        <button
+                          onClick={() => setPeople(p => Math.max(1, p - 1))}
+                          disabled={people <= 1}
+                          aria-label="Fewer people"
+                          className="flex size-8 items-center justify-center rounded-full text-ink transition hover:bg-paper-2 disabled:opacity-30"
+                        >
+                          <Minus className="size-4" />
+                        </button>
+                        <span className="w-8 text-center font-mono text-base font-semibold tabular-nums text-ink">{people}</span>
+                        <button
+                          onClick={() => setPeople(p => Math.min(50, p + 1))}
+                          aria-label="More people"
+                          className="flex size-8 items-center justify-center rounded-full text-ink transition hover:bg-paper-2"
+                        >
+                          <Plus className="size-4" />
+                        </button>
+                      </div>
+                    </div>
+                  </section>
+                </div>
+                <p className="mt-4 hidden text-center text-xs text-muted lg:block">Demo system with synthetic data. Not monitored by emergency services.</p>
+              </div>
+
+              {/* ---------- where + send ---------- */}
+              <div className="min-w-0 lg:sticky lg:top-[88px] lg:self-start">
+                <section className="overflow-hidden rounded-[28px] border border-line bg-card shadow-card">
+                  <div className="flex items-start justify-between gap-3 p-5 pb-4 sm:px-6">
+                    <div>
+                      <SectionLabel n="03" title="Where you are" />
+                      <p className="mt-2 text-[13px] text-muted">Drag the pin or tap the map if it’s not quite right.</p>
+                    </div>
+                    <button
+                      onClick={locate}
+                      title="Use my GPS"
+                      className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-line bg-paper/60 px-3 py-2 text-xs font-medium text-ink transition hover:bg-card"
+                    >
+                      <LocateFixed className="size-3.5" /> Locate me
+                    </button>
+                  </div>
+                  <div className="relative">
+                    {cfg ? (
+                      <MapView
+                        cfg={cfg}
+                        style="Standard"
+                        className="h-60 w-full lg:h-[340px]"
+                        pin={pos}
+                        zoom={12}
+                        center={pos ?? undefined}
+                        onPinMove={ll => { setPos(ll); setPosSource('map'); }}
+                      />
+                    ) : <div className="h-60 w-full animate-pulse bg-paper-2 lg:h-[340px]" />}
+                    <div className="pointer-events-none absolute inset-x-0 top-0 flex gap-1.5 overflow-x-auto p-3 [mask-image:linear-gradient(to_right,black_82%,transparent)] [scrollbar-width:none]">
+                      {PRESETS.map(p => (
+                        <button
+                          key={p.name}
+                          onClick={() => { setPos(p.at); setPosSource('preset'); }}
+                          className={cn(
+                            'pointer-events-auto shrink-0 rounded-full border px-3 py-1.5 text-xs font-medium shadow-sm backdrop-blur-md transition',
+                            area === p.name ? 'border-ink bg-ink text-paper' : 'border-white/70 bg-card/85 text-ink-2 hover:bg-card',
+                          )}
+                        >
+                          {p.name}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                </section>
+
+                {error && <p className="mt-4 rounded-2xl border border-signal/20 bg-signal-soft px-4 py-3 text-sm text-signal-deep">{error}</p>}
+                <p className="mt-4 text-center text-xs text-muted lg:hidden">Demo system with synthetic data. Not monitored by emergency services.</p>
+
+                {/* send dock: floating on phones, inline under the map on desktop */}
+                <div className="fixed inset-x-3 bottom-3 z-30 pb-[env(safe-area-inset-bottom)] lg:static lg:mt-4 lg:pb-0">
+                  <div className="mx-auto max-w-xl rounded-[26px] border border-line bg-card/90 p-2.5 shadow-[0_24px_60px_-24px_rgb(14_26_43/0.5)] backdrop-blur-xl lg:max-w-none lg:bg-card lg:p-3">
+                    <div className="flex flex-wrap items-center gap-1.5 px-1.5 pb-2.5 pt-0.5">
+                      <DockChip tone={lifeThreat ? 'red' : 'plain'}>{lifeThreat ? 'Life in danger' : 'No one hurt'}</DockChip>
+                      <DockChip>{people} {people === 1 ? 'person' : 'people'}</DockChip>
+                      <DockChip><MapPin className="size-3" /> {where}</DockChip>
+                      {audio && <DockChip tone="ok"><Mic className="size-3" /> voice</DockChip>}
+                      {photo && <DockChip tone="ok"><ImagePlus className="size-3" /> photo</DockChip>}
+                      {!hasContent && <span className="ml-auto hidden text-[11px] text-faint sm:inline">Add a message, voice note or photo</span>}
+                    </div>
+                    <HoldButton
+                      size="lg"
+                      holdTime={1100}
+                      backgroundColor="#E5372B"
+                      fillColor="#9E1E15"
+                      textColor="#FFFFFF"
+                      fillTextColor="#FFFFFF"
+                      radius={18}
+                      glow
+                      wave
+                      doneLabel="Sending…"
+                      onHold={send}
+                      icon={<Siren className="size-5" />}
+                      className="h-14! w-full text-[17px]! font-semibold!"
+                    >
+                      Hold to send SOS
+                    </HoldButton>
+                    <p className="pt-2 text-center text-[11px] text-muted">Hold for a second. It stops accidental sends.</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </motion.main>
+        ) : (
+          <motion.main
+            key={phase}
+            initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}
+            className="mx-auto max-w-xl px-4 pb-20 pt-6 lg:pt-12"
+          >
+            {phase === 'sending' ? (
+              <div className="pt-10">
+                <div className="flex flex-col items-center text-center">
+                  <span className="relative flex size-28 items-center justify-center">
+                    <span className="absolute inset-0 rounded-full bg-signal/20 animate-ping-slow" />
+                    <span className="absolute inset-4 rounded-full bg-signal/25 animate-ping-slow [animation-delay:600ms]" />
+                    <span className="relative size-10 rounded-full bg-signal shadow-[0_0_0_10px_rgb(229_55_43/0.12)]" />
+                  </span>
+                  <h2 className="mt-8 font-display text-4xl text-ink">Sending your signal…</h2>
+                  <p className="mt-2 text-muted">Stay where you are if it’s safe.</p>
+                </div>
+                <ul className="mx-auto mt-10 max-w-sm space-y-3">
+                  {SEND_STEPS.map((s, i) => (
+                    <li key={s} className="flex items-center gap-3 rounded-2xl border border-line bg-card px-4 py-3 shadow-card">
+                      <StatusMark status={i < step ? 'done' : i === step ? 'running' : 'pending'} size={22} color="#0E1A2B" doneColor="#1F9D6B" />
+                      <span className={cn('text-sm', i <= step ? 'text-ink' : 'text-faint')}>{s}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ) : (
+              result && <ResultCard r={result} onReset={reset} />
+            )}
+          </motion.main>
+        )}
+      </AnimatePresence>
     </div>
+  );
+}
+
+function SectionLabel({ n, title, hint }: { n: string; title: string; hint?: string }) {
+  return (
+    <div className="flex items-center justify-between gap-3">
+      <h2 className="flex items-baseline gap-2.5">
+        <span className="font-mono text-[11px] text-signal">{n}</span>
+        <span className="text-[15px] font-semibold tracking-tight text-ink">{title}</span>
+      </h2>
+      {hint && <span className="font-mono text-[10.5px] uppercase tracking-[0.14em] text-faint">{hint}</span>}
+    </div>
+  );
+}
+
+function DockChip({ children, tone = 'plain' }: { children: React.ReactNode; tone?: 'plain' | 'red' | 'ok' }) {
+  return (
+    <span
+      className={cn(
+        'inline-flex items-center gap-1 rounded-full px-2 py-1 font-mono text-[10.5px] leading-none',
+        tone === 'red' && 'bg-signal-soft text-signal-deep',
+        tone === 'ok' && 'bg-ok-soft text-ok',
+        tone === 'plain' && 'bg-paper-2 text-ink-2',
+      )}
+    >
+      {tone === 'red' && <span className="size-1.5 rounded-full bg-signal" />}
+      {children}
+    </span>
   );
 }
 
