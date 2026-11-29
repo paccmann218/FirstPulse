@@ -9,7 +9,7 @@ import LanguageCycle from '@/components/app/LanguageCycle';
 import ReviewImpact from '@/components/app/ReviewImpact';
 import CountUp from '@/components/CountUp';
 import SpotlightCard from '@/components/SpotlightCard';
-import LogoLoop from '@/components/LogoLoop';
+import AwsStack from '@/components/app/AwsStack';
 import { PriorityChip, ServiceChip, SignalMark, Wordmark } from '@/components/app/brand';
 
 const STATS = [
@@ -36,12 +36,6 @@ const FEATURES = [
   { icon: Radio, title: 'A sitrep in one click', body: 'Amazon Nova Pro turns the last 120 reports into a situation report for the incident commander.', tint: 'rgba(14,26,43,0.12)' },
 ];
 
-const SERVICES = [
-  'Amazon Bedrock', 'Amazon Nova', 'Amazon Rekognition', 'Amazon Polly', 'Amazon Location Service', 'Amazon EventBridge',
-  'AWS Lambda', 'Amazon API Gateway', 'Amazon DynamoDB', 'Amazon S3', 'Amazon CloudFront', 'Amazon Cognito',
-  'Amazon SNS', 'Amazon CloudWatch', 'AWS IAM', 'AWS CDK',
-];
-
 export default function Landing() {
   return (
     <div className="grain min-h-screen overflow-x-hidden">
@@ -51,7 +45,7 @@ export default function Landing() {
       <HowItWorks />
       <ReviewImpact />
       <Features />
-      <ServicesStrip />
+      <AwsStack />
       <ClosingCta />
       <Footer />
     </div>
@@ -68,6 +62,7 @@ function Nav() {
           <a href="#why" className="hover:text-ink">Why it matters</a>
           <a href="#review" className="hover:text-ink">The review</a>
           <a href="#features" className="hover:text-ink">Features</a>
+          <a href="#stack" className="hover:text-ink">Stack</a>
           <Link to="/console" className="hover:text-ink">Responder console</Link>
         </nav>
         <Link
@@ -310,24 +305,6 @@ function Features() {
           </SpotlightCard>
         ))}
       </div>
-    </section>
-  );
-}
-
-function ServicesStrip() {
-  return (
-    <section className="border-y border-line bg-card/60 py-10">
-      <p className="mb-6 text-center font-mono text-[11px] uppercase tracking-[0.2em] text-muted">Running on</p>
-      <LogoLoop
-        logos={SERVICES.map(s => ({ node: <span className="whitespace-nowrap font-display text-2xl text-ink/80">{s}</span>, title: s }))}
-        speed={40}
-        gap={56}
-        logoHeight={32}
-        fadeOut
-        fadeOutColor="#F7F4EE"
-        pauseOnHover
-        ariaLabel="AWS services used by FirstSignal"
-      />
     </section>
   );
 }
