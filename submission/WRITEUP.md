@@ -58,6 +58,8 @@ The review read three things:
 
 It assessed each pillar in a separate pass, scored the findings on an impact × likelihood matrix, and wrote a report with an Eisenhower-prioritised remediation plan. It also cited my own surge evidence.
 
+The report is in the repo exactly as the skill wrote it, next to its working files: the framework manifest with the time each page was fetched, and the output of all eight pillar passes. In the git history, the review commit comes before the commit that fixes anything.
+
 **Result: overall maturity 2.4 / 5. Findings: 5 Critical, 36 High, 98 Medium and 69 Low.**
 
 The Critical findings all pointed at one root cause:
@@ -203,6 +205,8 @@ I ran the same skill again, in the same modes, against v2 and the live v2 stack:
 | *Generative AI Lens* | 3.0 | **3.3** | +0.3 | 3 / 3 | 0 / 2 |
 
 All five Critical findings are closed. REL01-BP03, REL04-BP02 and REL04-BP04 went from Not or Partially Implemented to Implemented. High findings dropped from 36 to 16, and overall maturity rose from 2.4 to 2.9. The Generative AI Lens Criticals (overload handling, throughput scaling, failure recovery) went from 3 to 0.
+
+A 2.9 can look low, so here is what the scale means. Each pillar scores from 1 to 5: a 1 means none of the applicable best practices are in place, a 5 means all of them are, and a partly implemented practice counts half. The skill also graded FirstSignal as business-critical, since lives depend on it, and that is its strictest bar. Most of what the re-review still marks Not Implemented is the practice of a team running production rather than code: security incident playbooks, game days with responders, recovery objectives, a disaster-recovery copy in a second Region, cost targets and an on-call escalation path. One architectural change moved every pillar and closed every Critical, and the rest of the list is my roadmap.
 
 The re-review also downgraded one practice, PERF05-BP02, because the Surge Lab doesn't load-test the new status polling. And it found new gaps in my own v2 code:
 

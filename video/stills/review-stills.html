@@ -181,6 +181,35 @@
   .ticks { display: grid; grid-template-columns: 300px 1fr 190px; margin-top: 4px; }
   .ticks .t { position: relative; height: 26px; }
   .ticks .t span { position: absolute; transform: translateX(-50%); font-family: var(--mono); font-size: 17px; color: var(--faint); }
+  .scale { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--line); font-size: 19.5px; color: var(--muted); line-height: 1.45; }
+  .scale b { color: var(--ink-2); font-weight: 600; }
+  .tile.score .k small { display: block; font-size: 18px; color: var(--muted); font-weight: 400; margin-top: 2px; }
+
+  /* ---------- 7. proof of run ---------- */
+  .proof { display: grid; grid-template-columns: 1.6fr 1fr; gap: 40px; margin-top: 34px; flex: 1; min-height: 0; }
+  .term { overflow: hidden; background: #0c0c0c; border-color: #0c0c0c; }
+  .term .hd { display: flex; justify-content: space-between; padding: 14px 24px; font-family: var(--mono); font-size: 17px; color: #a7adb6; border-bottom: 1px solid #23262b; }
+  .term .hd b { color: #f2f2f2; font-weight: 500; }
+  .term img { display: block; width: 100%; }
+  .match { margin-top: 22px; }
+  .match .r { display: grid; grid-template-columns: 1.05fr 1fr 1fr; align-items: center; gap: 18px; padding: 13px 26px; font-size: 21px; color: var(--ink-2); }
+  .match .r + .r { border-top: 1px solid var(--line); }
+  .match .r.h { font-family: var(--mono); font-size: 16px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--faint); padding-top: 18px; padding-bottom: 10px; }
+  .match .r .m { font-family: var(--mono); font-size: 19px; color: var(--ink); }
+  .match .r .ok { color: #13744e; font-weight: 600; }
+  .stack { display: grid; grid-template-rows: auto 1fr; gap: 24px; min-height: 0; }
+  .rcpt { padding: 26px 30px; }
+  .rcpt h3 { font-family: var(--serif); font-weight: 400; font-size: 40px; line-height: 1.05; }
+  .rcpt .src { font-family: var(--mono); font-size: 16.5px; color: var(--muted); margin-top: 14px; line-height: 1.55; overflow-wrap: anywhere; }
+  .rcpt .src b { color: var(--ink); font-weight: 600; }
+  .passes { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+  .passes span { font-family: var(--mono); font-size: 16px; background: var(--paper-2); border-radius: 10px; padding: 6px 11px; color: var(--ink-2); }
+  .tl { margin-top: 14px; }
+  .tl .c { display: grid; grid-template-columns: 22px 104px 1fr; gap: 12px; align-items: baseline; padding: 9px 0; font-size: 20px; color: var(--ink-2); }
+  .tl .c i { width: 13px; height: 13px; border-radius: 50%; background: var(--slate); align-self: center; }
+  .tl .c.rv i { background: var(--signal); } .tl .c.fx i { background: var(--ok); }
+  .tl .c .h { font-family: var(--mono); font-size: 18px; color: var(--ink); }
+  .tl .c small { display: block; font-family: var(--mono); font-size: 15.5px; color: var(--faint); margin-top: 2px; }
 </style>
 </head>
 <body>
@@ -358,10 +387,10 @@
   <div class="eyebrow ok">Review 2 · v2 · same skill, same modes, same scoring</div>
   <div class="delta">
     <div>
-      <div class="hero-label" style="margin-top:18px">Overall maturity</div>
-      <div class="big2"><span class="from">2.4</span><span class="arr">→</span><span class="to">2.9</span></div>
+      <div class="hero-label" style="margin-top:18px">Critical findings</div>
+      <div class="big2"><span class="from">5</span><span class="arr">→</span><span class="to">0</span></div>
       <div class="tiles">
-        <div class="card tile"><span class="k">Critical findings</span><span class="v"><s>5 →</s> 0</span></div>
+        <div class="card tile score"><span class="k">Overall maturity<small>scale 1–5</small></span><span class="v"><s>2.4 →</s> 2.9</span></div>
         <div class="card tile"><span class="k">High findings</span><span class="v"><s>36 →</s> 16</span></div>
         <div class="card tile"><span class="k">Generative AI Lens, Critical</span><span class="v"><s>3 →</s> 0</span></div>
         <div class="card tile"><span class="k">REL01-BP03</span><span class="v" style="font-size:26px"><s>Not Implemented →</s> Implemented</span></div>
@@ -371,9 +400,47 @@
       <div class="legend"><span><i class="mk v1"></i>v1 · before review</span><span><i class="mk v2"></i>v2 · after review</span><span style="margin-left:auto;color:var(--faint);font-family:var(--mono);font-size:18px">score 1–5</span></div>
       <div class="rows" id="rows"></div>
       <div class="ticks" id="ticks"></div>
+      <div class="scale"><b>1</b> = no applicable best practice in place, <b>5</b> = every one of them. FirstSignal was graded as <b>business-critical (life-safety)</b>, the skill's strictest bar.</div>
     </div>
   </div>
   <div class="foot"><span>review/SCORE_DELTA.md · score = 1 + 4 × (Implemented + 0.5 × Partial) ÷ applicable BPs</span><span class="brand"><span class="dot"></span><span>First<em>Signal</em></span></span></div>
+</section>
+
+<!-- 7 ─ Receipts: the recording, the live corpus and git history all line up with the report -->
+<section class="slide" id="proof-of-run">
+  <div class="eyebrow">Receipts · how to check the review is real</div>
+  <h1>Said on camera. <em>Same in the report.</em></h1>
+  <div class="proof">
+    <div>
+      <div class="card term">
+        <div class="hd"><span><b>review-session.mp4</b> · 22:40</span><span>Nov 28, 9:03 PM IST · skill's pillar passes reporting back</span></div>
+        <img src="img/run-2240.png" alt="Claude Code terminal: pillar passes finishing" />
+      </div>
+      <div class="card match">
+        <div class="r h"><span>Pillar pass</span><span>On camera</span><span>Final report</span></div>
+        <div class="r"><span>Operational Excellence</span><span class="m">1 Critical · 5 High</span><span class="m ok">1 Critical · 5 High ✓</span></div>
+        <div class="r"><span>Cloud Foundations</span><span class="m">45 of 45 BPs · 2 High</span><span class="m ok">45 BPs · 2 High ✓</span></div>
+        <div class="r"><span>Sustainability</span><span class="m">14 / 14 BPs</span><span class="m ok">14 BPs ✓</span></div>
+      </div>
+    </div>
+    <div class="stack">
+      <div class="card rcpt">
+        <h3>Framework pulled live from AWS docs</h3>
+        <div class="src">wellarchitected/latest/framework/toc-contents.json<br><b>2026-11-28 15:23:38 UTC · 261 / 261 BP IDs</b><br>generative-ai-lens/toc-contents.json<br><b>15:24:31 UTC · 51 / 51 lens BPs</b></div>
+        <div class="passes"><span>OPS</span><span>SEC</span><span>REL</span><span>PERF</span><span>COST</span><span>SUS</span><span>FND</span><span>GENAI</span></div>
+      </div>
+      <div class="card rcpt">
+        <h3>Git history, in order</h3>
+        <div class="tl">
+          <div class="c"><i></i><span class="h">82539e7</span><span>v1, the MVP<small>Nov 28 20:36 · tag v1.0-before-review</small></span></div>
+          <div class="c rv"><i></i><span class="h">f09abac</span><span>The review: report + ledger<small>Nov 29 02:44</small></span></div>
+          <div class="c fx"><i></i><span class="h">d7b9e54</span><span>v2, the fix<small>Nov 29 03:18 · tag v2.0-after-review</small></span></div>
+          <div class="c rv"><i></i><span class="h">e628bb0</span><span>Re-review of v2<small>Nov 29 04:59 (IST)</small></span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><span>video/assets/raw/review-session.mp4 @ 22:40 · review/01-before/aws-well-architected-review-ledger/ · git log</span><span class="brand"><span class="dot"></span><span>First<em>Signal</em></span></span></div>
 </section>
 
 <script>

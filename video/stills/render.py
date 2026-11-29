@@ -9,7 +9,7 @@ from playwright.async_api import async_playwright
 
 HERE = Path(__file__).resolve().parent
 OUT = HERE.parent / "assets" / "review"
-SLIDES = ["verdict-before", "finding-rc1", "eisenhower-plan", "code-before-after", "injection", "rereview-delta"]
+SLIDES = ["verdict-before", "finding-rc1", "eisenhower-plan", "code-before-after", "injection", "rereview-delta", "proof-of-run"]
 
 
 async def main() -> None:
