@@ -1,4 +1,4 @@
-# Which recommendation we implemented, and why
+# Which recommendation I implemented, and why
 
 **Source:** the Agent Toolkit `aws-well-architected-review` skill (`review/01-before/aws-well-architected-review-report.md`).
 - **Review type:** full framework review of all 261 best practices, plus the Generative AI Lens (51 best practices).
@@ -24,14 +24,14 @@ The findings fall into six root causes:
 
 ## The headline fix: storage-first, surge-absorbing intake (RC-1)
 
-We ranked the root causes on four factors:
+I ranked the root causes on four factors:
 
 - **Human impact.** RC-1 was the only finding with *measured* life-safety harm at the workload's own design load. In the scenario the product exists for, 63% of people who reported "someone is trapped" never reached a responder.
 - **Measurability.** RC-1 can be re-measured with the identical, seeded Surge Lab run (same 1,200 citizens, same retry behaviour, same account quotas). The before and after can be compared exactly.
 - **Leverage.** One architectural change closes 4 framework Criticals and 3 lens Criticals, and roughly 15 Highs.
 - **The skill's own prioritisation.** The review's Eisenhower matrix places RC-1 in **Plan**. It names RC-1 as recommendation #1 and the single strongest improvement.
 
-The AI triage was already accurate: 98.1% critical recall on the reports that got through. The problem was purely architectural, so we did **not** touch the model. We changed how reports flow.
+The AI triage was already accurate: 98.1% critical recall on the reports that got through. The problem was purely architectural, so I did **not** touch the model. I changed how reports flow.
 
 ## Also fixed, because they protect the headline fix
 

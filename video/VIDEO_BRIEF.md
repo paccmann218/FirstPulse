@@ -16,7 +16,7 @@ This brief holds everything the video pipeline needs. All paths are relative to 
 
 ## 2. Logline and tone
 
-> **"When 911 jams, the first signal still gets through." An AI architecture review found that our disaster-reporting app silently lost 64% of cries for help during a surge, including 181 people who said someone was trapped. One architectural fix later, the same 1,200 people got through: zero lost.**
+> **"When 911 jams, the first signal still gets through." An AI architecture review found that my disaster-reporting app silently lost 64% of cries for help during a surge, including 181 people who said someone was trapped. One architectural fix later, the same 1,200 people got through: zero lost.**
 
 - **Tone:** urgent but calm, documentary. Think a public-service film crossed with an engineering demo, not hype.
 - **Emotional beat:** the people behind the numbers ("181 of them said someone is trapped").
@@ -59,7 +59,7 @@ This brief holds everything the video pipeline needs. All paths are relative to 
 | # | Time | Section | Visual (asset → in/out) | On-screen text / caption | VO (see §5) |
 |---|---|---|---|---|---|
 | 1 | 0:00–0:12 | **Hook** | Black-free warm paper background. Animated count-up "56,000" in Instrument Serif. Then a cut to `before/before-surge-replay.mp4` **31.0–35.6 s** (the final red wall, "781 gave up") | "Houston 911, Hurricane Harvey: 56,000 calls in a day." · "NPR, 2017" | VO-1 |
-| 2 | 0:12–0:30 | **What we built** | `before/before-citizen-flow.mp4` **0–24 s** (phone frame, Spanish report, hold to send), then **24–37 s** (result: spoken Spanish reply). Overlay a small watch mock showing "P1 · Trapped" | "FirstSignal: report in any language → AI triage → the right rescue team's watch buzzes" | VO-2 |
+| 2 | 0:12–0:30 | **What I built** | `before/before-citizen-flow.mp4` **0–24 s** (phone frame, Spanish report, hold to send), then **24–37 s** (result: spoken Spanish reply). Overlay a small watch mock showing "P1 · Trapped" | "FirstSignal: report in any language → AI triage → the right rescue team's watch buzzes" | VO-2 |
 | 3 | 0:30–0:42 | Console + AWS breadth | `before/before-surge-console.mp4` **0–10 s** (map with team zones, feed). Overlay chips: Bedrock · Nova · Rekognition · Polly · Location Service · EventBridge · Lambda · DynamoDB · Cognito · CloudFront | "Built on 16 AWS services" | VO-3 |
 | 4 | 0:42–1:02 | **The review** | `raw/review-session.mp4`: **00:00–00:20** (prompt visible: "Use the Well-Architected Review skill of Agent Toolkit…"), then **10:00–10:20** (skill loaded and running), then **15:00–15:20** (8 pillar passes launching). Speed-ramp 4–8×. Then still `review/01-before` report screenshot (see §6, `review-scorecard-before.png`) | "Agent Toolkit · Well-Architected Review skill" · "261 best practices + Generative AI Lens" · "Maturity 2.4 / 5 · 5 Critical" | VO-4 |
 | 5 | 1:02–1:24 | **What it flagged + proof** | Card with the quote: "REL01-BP03: the report travels through every dependency before it's saved" (show `services/py/intake.py:97` highlight). Then `before/before-surge-replay.mp4` **0–31 s** at 2× (red bars). Then `before/lambda-throttles.png` and `before/api-errors.png` | "772 reports lost · 181 said someone is trapped" · "3,555 Lambda throttles · 2,644 errors · 0 alarms" | VO-5 |
@@ -74,15 +74,15 @@ This brief holds everything the video pipeline needs. All paths are relative to 
 ## 5. Narration script (~400 words, about 150 wpm)
 
 - **VO-1:** "During Hurricane Harvey, Houston's 911 got fifty-six thousand calls in a day. When the lines jam, people still need one thing: for their cry for help to get through."
-- **VO-2:** "So we built FirstSignal. Anyone can report an emergency from any phone, in any language, with text, voice or a photo. AI on Amazon Bedrock triages it in seconds…"
+- **VO-2:** "So I built FirstSignal. Anyone can report an emergency from any phone, in any language, with text, voice or a photo. AI on Amazon Bedrock triages it in seconds…"
 - **VO-3:** "…puts it on the map, and buzzes the watch of the rescue team whose zone it's in. Sixteen AWS services, and it worked perfectly in every demo."
-- **VO-4:** "Then we asked an agent to review it. The Agent Toolkit's Well-Architected Review skill pulled the live framework (all 261 best practices, plus the Generative AI lens), read our code and our live AWS account, and scored us two point four out of five. Five critical findings."
-- **VO-5:** "The big one: our app did all its AI work before it saved the report. New AWS accounts allow ten Lambda functions at once. So we replayed a Harvey-sized surge: twelve hundred people in two minutes. Seven hundred seventy-two reports vanished. A hundred and eighty-one of them said someone was trapped. And not a single alarm fired."
+- **VO-4:** "Then I asked an agent to review it. The Agent Toolkit's Well-Architected Review skill pulled the live framework (all 261 best practices, plus the Generative AI lens), read my code and my live AWS account, and scored it two point four out of five. Five critical findings."
+- **VO-5:** "The big one: my app did all its AI work before it saved the report. New AWS accounts allow ten Lambda functions at once. So I replayed a Harvey-sized surge: twelve hundred people in two minutes. Seven hundred seventy-two reports vanished. A hundred and eighty-one of them said someone was trapped. And not a single alarm fired."
 - **VO-6:** "It also flagged that citizen text goes straight into the AI. One fake 'dispatcher override' message was enough to send a rescue boat to a dry street."
-- **VO-7:** "So we rebuilt the front door. Now API Gateway writes every report straight into DynamoDB, with no code in the way, in under a second, and re-taps can't duplicate it. Queues feed the AI at the speed our quotas allow, and life-threatening reports always go first. If Bedrock is busy, we fall back to a smaller model, then to rules, and never drop a report. And a Bedrock Guardrail screens what citizens type."
+- **VO-7:** "So I rebuilt the front door. Now API Gateway writes every report straight into DynamoDB, with no code in the way, in under a second, and re-taps can't duplicate it. Queues feed the AI at the speed the account's quotas allow, and life-threatening reports always go first. If Bedrock is busy, it falls back to a smaller model, then to rules, and never drops a report. And a Bedrock Guardrail screens what citizens type."
 - **VO-8:** "Same twelve hundred people. Same account. Same limits. Zero lost. Zero critical reports lost. Every report on the responders' map in under a second."
 - **VO-9:** "For the person on the roof, it's simple: saved instantly, triaged in seconds, in their own language."
-- **VO-10:** "And so it never comes back, the review's lessons now fail our build. The agent reviewed us. We got better. When 911 jams, the first signal still gets through."
+- **VO-10:** "And so it never comes back, the review's lessons now fail my build. The agent reviewed me. I got better. When 911 jams, the first signal still gets through."
 
 ## 6. Asset manifest
 

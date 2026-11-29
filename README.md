@@ -25,7 +25,7 @@ The demo login is optional. When `infra/.demo-login.local` (git-ignored, `{"emai
 
 ## Before → after: what the AWS Well-Architected review changed
 
-We ran the **Agent Toolkit for AWS `aws-well-architected-review` skill** on v1. It was a full review of all 261 best practices plus the Generative AI Lens. Then we implemented its top recommendation and replayed the **identical** disaster surge:
+I ran the **Agent Toolkit for AWS `aws-well-architected-review` skill** on v1. It was a full review of all 261 best practices plus the Generative AI Lens. Then I implemented its top recommendation and replayed the **identical** disaster surge:
 - the same 1,200 synthetic citizens in 120 s
 - the same retry behaviour
 - the same AWS account and quotas: 10 concurrent Lambdas and 200 Bedrock requests per minute
@@ -42,7 +42,7 @@ We ran the **Agent Toolkit for AWS `aws-well-architected-review` skill** on v1. 
 
 Where to find the details:
 - **The review:** [`review/01-before/`](review/01-before/aws-well-architected-review-report.md)
-- **Why we chose this fix:** [`review/DECISION.md`](review/DECISION.md)
+- **Why I chose this fix:** [`review/DECISION.md`](review/DECISION.md)
 - **Re-review and score change:** [`review/02-after/`](review/02-after/)
 - **Measurements:** [`evidence/comparison/comparison.md`](evidence/comparison/comparison.md)
 
