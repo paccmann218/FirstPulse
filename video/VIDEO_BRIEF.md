@@ -2,6 +2,13 @@
 
 This brief holds everything the video pipeline needs. All paths are relative to the repo root `D:\Desktop\Andrea\agentreview`.
 
+**Live links** (both stay up until judging ends, so any scene can be re-shot):
+
+| Version | Site | Report page | Responder console |
+|---|---|---|---|
+| **v2, after the review** | https://d2csrya57cfbvt.cloudfront.net | https://d2csrya57cfbvt.cloudfront.net/report | https://d2csrya57cfbvt.cloudfront.net/console (press **Use demo login**) |
+| **v1, before the review** | https://dc2uyhrim2x4.cloudfront.net | https://dc2uyhrim2x4.cloudfront.net/report | https://dc2uyhrim2x4.cloudfront.net/console (no demo button; sign-in is in `infra/.demo-users.local`, never on screen) |
+
 ---
 
 ## 1. Hard requirements (from the hackathon)
@@ -67,7 +74,7 @@ This brief holds everything the video pipeline needs. All paths are relative to 
 | 7 | 1:34–2:02 | **The fix** | Architecture animation (§6 `architecture-after.png`): API Gateway → DynamoDB (no Lambda) → Streams → Pipes → critical/standard SQS → worker → Nova Lite → Micro → rules. Then code flashes: `infra/vtl/put-report.vm` (ConditionExpression), `services/py/worker.py` fallback loop, `infra/lib/guardrails/index.ts` | "Store first · then triage" · "Critical lane first" · "Nova Lite → Nova Micro → rules" · "Guardrail on citizen text" | VO-7 |
 | 8 | 2:02–2:30 | **The result** | `after/side-by-side-surge-replay.mp4` **0–35 s** at ~1.3×. End on `after/headline-before-vs-after.png`. Short cut to `after/after-surge-console-2.mp4` **20–40 s** (pins appear instantly as grey "received", then turn red or amber) | "Same 1,200 people. Same AWS account. Same limits." · "Lost: 772 → 0" · "Critical lost: 181 → 0" | VO-8 |
 | 9 | 2:30–2:42 | Citizen + watch | `after/after-citizen-flow.mp4` **22–30 s** ("safely stored in 1,384 ms"), then **≈ 55–75 s** (triage lands: P2 · Urgent + Spanish reply). Optional: phone-filmed watch buzz (user B-roll, see §8) | "Saved in a second. Triaged in seconds." | VO-9 |
-| 10 | 2:42–2:52 | **Lock it in + close** | Terminal card: `ERROR [FS-02] Queue … has no dead-letter queue` (`after/guardrail-fs02.png`). Then score delta (§7) → logo | "Regressions now fail the build" · "Well-Architected: 2.4 → 2.9" · "FirstSignal" | VO-10 |
+| 10 | 2:42–2:52 | **Lock it in + close** | Terminal card: `ERROR [FS-02] Queue … has no dead-letter queue` (`after/guardrail-fs02.png`). Then score delta (§7) → logo | "Regressions now fail the build" · "Well-Architected: 2.4 → 2.9" · "FirstSignal" · end card: "Try it: d2csrya57cfbvt.cloudfront.net" | VO-10 |
 
 **Do not use:** `raw/review-session.mp4` **06:30–09:30**. It shows a ChatGPT window with personal account details. Also avoid any frame where `infra/.demo-users.local` or account IDs are readable for more than a moment.
 
@@ -142,7 +149,7 @@ Caption suggestion: **"Well-Architected maturity 2.4 → 2.9 · Critical finding
 ## 8. Optional user-filmed B-roll
 
 1. On an Android phone paired with a Galaxy Watch, open `https://d2csrya57cfbvt.cloudfront.net/console`.
-2. Sign in; the demo responder login for "after" is in `infra/.demo-users.local`. **Never show it on screen.**
+2. Press **Use demo login** (signs in as the public demo responder; no password to type).
 3. Tap **Wrist alerts → All zones** and allow notifications.
 4. Send a P1 report from another device, for example "Water up to my chest, my father is trapped in the attic" with the trapped toggle on. The watch buzzes.
 5. Film the watch close-up (5–8 s) for shot 9.
