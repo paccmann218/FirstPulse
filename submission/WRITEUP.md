@@ -12,6 +12,8 @@ As far as software is concerned, the traffic surge is the disaster, and most sys
 
 ## What we built: FirstSignal (v1)
 
+FirstSignal started as an idea we built in a day at a college hackathon. The problem above is why we wanted to bring it back to life, this time on AWS.
+
 FirstSignal lets anyone report an emergency from any phone, in any language, by text, voice or photo, with no app and no account.
 
 When a report comes in:
@@ -23,7 +25,7 @@ A geofence ENTER event then flows through Amazon EventBridge to a Lambda functio
 
 The citizen hears vetted safety guidance in their own language, voiced by Amazon Polly; the model never writes safety advice itself. Responders work from a Cognito-protected console with a live map and priority feed, and Amazon Nova Pro writes their situation reports.
 
-We built v1 the way most teams build an MVP: in a day, with the conventional synchronous design. In one Lambda call, it would:
+We rebuilt it on AWS as v1 the same way we built the original, and the way most teams build an MVP: in a day, with the conventional synchronous design. In one Lambda call, it would:
 1. understand the report
 2. triage it
 3. geocode it
